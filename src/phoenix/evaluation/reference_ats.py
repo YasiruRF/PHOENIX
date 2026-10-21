@@ -33,6 +33,7 @@ SECTION_ALIASES: dict[str, list[str]] = {
     ],
     "EDUCATION": ["education", "academic background", "qualifications"],
     "PROJECTS": ["projects", "personal projects", "selected projects"],
+    "LEADERSHIP": ["leadership", "leadership & community", "leadership and community", "community"],
     "AWARDS": ["awards", "honors", "honours", "achievements", "competitions", "competitions & awards"],
 }
 # Sections a CV is expected to have; absence is reported as missing.
@@ -289,7 +290,7 @@ def evaluate(
 class ReferenceATS:
     """parse -> classify -> evaluate, with every stage's output retained."""
 
-    VERSION = "0.3.0"
+    VERSION = "0.3.1"
 
     def __init__(self, extractor: str = "pymupdf", normalise: bool = False) -> None:
         if extractor not in EXTRACTORS:

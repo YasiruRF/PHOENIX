@@ -67,7 +67,7 @@ The IR extends `CandidateProfile`, so the generator, ground truth and battery ke
 | A. Language **(done)** | ANTLR4 grammar, generated Python parser, Pydantic IR, line/column diagnostics. Constructs: person, education, experience, project, skill, award, evidence. Each claim is `claimed` or `verified`. | Both real CVs transcribed to CVML parse with no data loss, checked against the PDFs |
 | B. Semantic analyser **(done)** | Required fields, date order/overlap, duplicates, evidence required for quantified claims, declared-skill references. `claimed` is never promoted to `verified`. | Invalid-source test suite, one clear diagnostic per rule |
 | C. Tailoring **(done)** | Job spec → selection and ordering of existing facts only; every omission/reorder logged; never adds or strengthens a claim. | Robotics and software CVs regenerate from one source with the same facts, different emphasis |
-| D. Compiler back ends | PDF (safe layout found by the lab), DOCX, JSON. Any embedded machine-readable data must mirror the visible text; a check enforces this. | All outputs pass structural inspection with no warnings |
+| D. Compiler back ends **(done)** | PDF (safe layout found by the lab), DOCX, JSON. Any embedded machine-readable data must mirror the visible text; a check enforces this. | All outputs pass structural inspection with no warnings |
 | E. Lab integration | "Representation" becomes an experiment variable (plain PDF, PDF + embedded JSON, DOCX). Taxonomy and repro format extended; RESULTS regenerated. | ≥3 representations × 3 extractors × normalisation on/off, reproducible, frozen cases |
 | F. Interface and release | CLI (`cvml check`, `cvml build --job`, `cvml lab`); UI only if the CLI proves useful; language docs and worked example. | Documented, reproducible from a clean checkout |
 
@@ -107,3 +107,13 @@ The IR extends `CandidateProfile`, so the generator, ground truth and battery ke
   parses every ```cvml example in the docs and checks documented diagnostic codes match the implementation.
 - Still open: phase D (rendering), E (representation experiments), F (CLI polish, optional UI/API). All claims in the
   author's data remain `claimed`; marking any `verified` needs evidence only the author has.
+
+### Phase D: done
+- `cvml build`: one `Document` model feeding a deterministic single-column PDF, a DOCX with real styles, a full JSON export and an
+  optional mirror-checked PDF attachment. `--max-pages` auto-fits to a readable floor and reports if content cannot fit.
+- `end: present` now stored as an explicit `current` flag (previously indistinguishable from "no end date").
+- Exit criterion met: both of the author's views build to 2 pages, pass structural inspection with no findings (the originals
+  had a symbol-font warning), and the DOCX exported through LibreOffice inspects clean. See [RENDERING.md](RENDERING.md).
+- Findings fixed along the way: Word's default bullet uses the Symbol font (replaced with plain `•`); the reference ATS lacked
+  a "Leadership" heading and merged that section into Projects (v0.3.1; lab results otherwise unchanged).
+- Open: visual templates, clickable links, phase E (does embedded JSON or DOCX vs PDF change extraction?), phase F.

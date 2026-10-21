@@ -103,6 +103,7 @@ cvml check    file.cvml                       # validate (exit 1 on errors)
 cvml dump     file.cvml                       # validated profile as JSON
 cvml views    file.cvml                       # list audiences
 cvml tailor   file.cvml --view NAME [--job job.json] [--explain] [--json]
+cvml build    file.cvml --view NAME [--out DIR] [--formats pdf,docx,json] [--max-pages N] [--embed-json]
 cvml coverage file.cvml cv.pdf                # words in the PDF vs the source, both directions
 ```
 `coverage` is a transcription tripwire (word sets), not proof of equivalence.
@@ -121,7 +122,7 @@ The generated parser is committed; Java is needed only when the grammar changes.
 [DEVELOPMENT.md](DEVELOPMENT.md#changing-the-grammar).
 
 ## Known limits
-- Projects, awards, stacks, tags and per-claim status are validated but not yet rendered into documents (phase D).
+- Rendering ([RENDERING.md](RENDERING.md)) has one visual style and no templates yet. Claim status and evidence appear only in the JSON export, not on the page.
 - One profile per file. Alternative wordings of one fact are separate, individually tagged claims; the tool does not
   link them as "the same fact".
 - Tags are exact strings; there is no hierarchy or wildcard.

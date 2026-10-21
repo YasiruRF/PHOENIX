@@ -24,7 +24,7 @@ CVML output is checked by the lab, so a CV can be built and then tested for what
 | External-system testing (milestone 5) | Permission gate built; **nothing external has been tested** and `authorisations/` is empty. |
 | CVML language + validator (phases A–B) | Done. |
 | Tailoring (phase C) | Done: views, audience tags, ordering, job-coverage report. |
-| PDF/DOCX/JSON output from CVML (phase D) | Not started. Projects, awards and stacks are validated but not yet rendered. |
+| PDF/DOCX/JSON output (phase D) | Done: `cvml build`, deterministic PDF, DOCX with real styles, JSON, optional mirror-checked embedding. |
 | Lab ↔ CVML experiments (phase E), UI/API (phase F) | Not started. |
 | Frontend | **None yet.** Everything is a CLI/Python library today. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). |
 
@@ -40,6 +40,7 @@ python -m pytest -q                                   # 100+ tests
 cvml check  examples/cvml/jordan_views.cvml
 cvml views  examples/cvml/jordan_views.cvml
 cvml tailor examples/cvml/jordan_views.cvml --view platform --explain
+cvml build  examples/cvml/jordan_views.cvml --view platform --max-pages 1     # -> build/*.pdf .docx .json
 
 # Lab: how does a parser read a PDF?
 python -m phoenix.check_cv path/to/cv.pdf --keywords "Python,Go"
@@ -55,7 +56,7 @@ New here? Start with [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
                                        │
                           tailor(view) │  select + order only; verified against the source
                                        ▼
-                               Tailored profile ──► [phase D: PDF / DOCX / JSON]
+                               Tailored profile ──► Document ──► PDF / DOCX / JSON   (cvml build)
                                        │
                                        ▼
         lab: render → extract (3 parsers) → classify → score → compare → failure report
@@ -68,6 +69,7 @@ New here? Start with [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
 | [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) | write your first CVML file and tailor it |
 | [docs/cvml.md](docs/cvml.md) | look up the language: blocks, fields, diagnostics, CLI |
 | [docs/TAILORING.md](docs/TAILORING.md) | understand exactly what tailoring does and guarantees |
+| [docs/RENDERING.md](docs/RENDERING.md) | see how PDF, DOCX and JSON are produced and what they guarantee |
 | [docs/architecture.md](docs/architecture.md) | see components and data flow |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | tech stack, frontend status, how hosting would work |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | set up, test, extend, regenerate the parser |
@@ -80,12 +82,12 @@ New here? Start with [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
 ## Tech stack
 
 Python (tested on 3.13; declared ≥3.10) · ANTLR4 4.13.2 for the grammar (Java only when regenerating the parser) ·
-Pydantic · PyMuPDF, pypdf, pdfminer.six · ReportLab · SQLite · pytest.
+Pydantic · PyMuPDF, pypdf, pdfminer.six · ReportLab (PDF) · python-docx (DOCX) · SQLite · pytest.
 No web server, no database server, no frontend yet. Details: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Privacy
 
-Your real CV data belongs in `private/` (gitignored) or outside the repo. Committed examples are synthetic.
+Your real CV data belongs in `private/` (gitignored) or outside the repo; generated files go to `build/` (also gitignored). Committed examples are synthetic.
 The CLI works entirely locally and sends nothing anywhere.
 
 ## Licence

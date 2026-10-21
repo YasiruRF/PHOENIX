@@ -69,7 +69,8 @@ class Education(BaseModel):
     institution: str
     degree: str | None = None
     start: PartialDate
-    end: PartialDate | None = None  # None = ongoing
+    end: PartialDate | None = None
+    current: bool = False  # `end: present` was written
     location: str | None = None
     notes: str | None = None
     line: int = 0
@@ -81,7 +82,8 @@ class Experience(BaseModel):
     kind: Literal["work", "volunteer", "leadership"] = "work"
     tags: list[str] = []
     start: PartialDate
-    end: PartialDate | None = None  # None = present
+    end: PartialDate | None = None
+    current: bool = False  # `end: present` was written
     location: str | None = None
     stack: list[str] = []
     claims: list[Claim] = []
@@ -95,6 +97,7 @@ class Project(BaseModel):
     role: str | None = None
     start: PartialDate | None = None
     end: PartialDate | None = None
+    current: bool = False
     link: str | None = None
     stack: list[str] = []
     team: str | None = None
@@ -114,6 +117,7 @@ class Award(BaseModel):
     issuer: str | None = None
     date: PartialDate | None = None
     end: PartialDate | None = None
+    current: bool = False
     detail: str | None = None
     claims: list[Claim] = []
     line: int = 0

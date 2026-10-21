@@ -16,6 +16,7 @@ nothing in this document describes running software.
 | Data models | Pydantic v2 | Profile, claims, experiment records |
 | PDF reading | PyMuPDF, pypdf, pdfminer.six | Three independent extractors, compared |
 | PDF writing | ReportLab | Deterministic, byte-identical output |
+| DOCX writing | python-docx | Real heading/list styles; LibreOffice (optional, tests only) converts DOCX→PDF for verification |
 | Storage | SQLite file (`experiments/results.sqlite`, gitignored) | Lab experiments only; synthetic data |
 | Tests | pytest | 100+ tests incl. replay of frozen repro cases |
 | Packaging | `pyproject.toml`, setuptools; console script `cvml` | |
@@ -25,7 +26,6 @@ nothing in this document describes running software.
 |---|---|---|
 | HTTP API | FastAPI | F |
 | Web UI | Next.js | F |
-| DOCX output | a Python DOCX library (not yet chosen) | D |
 | Container image | Docker | with the API |
 
 There is no Dockerfile, CI config or deployment manifest in the repository yet.

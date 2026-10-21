@@ -1,6 +1,6 @@
 {
   "system": "reference_ats",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "authorised": true,
   "supported_formats": ["pdf (text layer only; no OCR)"],
   "observable_outputs": ["extracted text", "sections", "structured fields", "keyword score with locations"],

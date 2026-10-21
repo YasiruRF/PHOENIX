@@ -7,7 +7,7 @@
     "pymupdf": "2.0",
     "pypdf": "6.17.0",
     "python": "3.13.16",
-    "reference_ats": "0.3.0",
+    "reference_ats": "0.3.1",
     "reportlab": "5.0.1"
   },
   "expected": {

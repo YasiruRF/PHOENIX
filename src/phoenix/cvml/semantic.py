@@ -110,6 +110,10 @@ def _d(f: dict[str, RawValue], k: str) -> PartialDate | None:
     return f[k].data if k in f and f[k].kind == "date" else None
 
 
+def _cur(f: dict[str, RawValue]) -> bool:
+    return "end" in f and f["end"].kind == "present"
+
+
 def _list(f: dict[str, RawValue], k: str) -> list[str]:
     return f[k].data if k in f and f[k].kind == "list" else []
 
@@ -163,23 +167,23 @@ def analyse(doc: RawDocument) -> tuple[Profile | None, list[Diagnostic]]:
         elif b.kind == "education" and b.title and "start" in f:
             end = _d(f, "end"); _order(_d(f, "start"), end, b, ctx)
             education.append(Education(institution=b.title, degree=_s(f, "degree"), start=_d(f, "start"),
-                                       end=end, location=_s(f, "location"), notes=_s(f, "notes"), line=b.line))
+                                       end=end, current=_cur(f), location=_s(f, "location"), notes=_s(f, "notes"), line=b.line))
         elif b.kind == "experience" and b.title and {"role", "start"} <= f.keys():
             end = _d(f, "end"); _order(_d(f, "start"), end, b, ctx)
             experience.append(Experience(organisation=b.title, role=_s(f, "role"), start=_d(f, "start"), end=end,
-                                         location=_s(f, "location"), stack=_list(f, "stack"),
+                                         current=_cur(f), location=_s(f, "location"), stack=_list(f, "stack"),
                                          kind=_s(f, "kind") or "work", tags=_list(f, "tags"),
                                          claims=_claims(b, ctx), line=b.line))
         elif b.kind == "project" and b.title:
             end = _d(f, "end"); _order(_d(f, "start"), end, b, ctx)
-            projects.append(Project(name=b.title, role=_s(f, "role"), start=_d(f, "start"), end=end,
+            projects.append(Project(name=b.title, role=_s(f, "role"), start=_d(f, "start"), end=end, current=_cur(f),
                                     link=_s(f, "link"), stack=_list(f, "stack"), team=_s(f, "team"),
                                     group=_s(f, "group"), tags=_list(f, "tags"), claims=_claims(b, ctx), line=b.line))
         elif b.kind == "skills" and b.title and "items" in f:
             skills.append(SkillGroup(category=b.title, items=f["items"].data, tags=_list(f, "tags")))
         elif b.kind == "award" and b.title:
             end = _d(f, "end"); _order(_d(f, "date"), end, b, ctx)
-            awards.append(Award(title=b.title, issuer=_s(f, "issuer"), date=_d(f, "date"), end=end,
+            awards.append(Award(title=b.title, issuer=_s(f, "issuer"), date=_d(f, "date"), end=end, current=_cur(f),
                                 detail=_s(f, "detail"), tags=_list(f, "tags"),
                                 claims=_claims(b, ctx), line=b.line))
         elif b.kind == "view" and b.title and "tags" in f:
@@ -210,7 +214,7 @@ def analyse(doc: RawDocument) -> tuple[Profile | None, list[Diagnostic]]:
 
     dated = sorted((e for e in experience if e.kind == "work"), key=lambda e: e.start.start_of())
     for i, a in enumerate(dated):
-        a_end = a.end.end_of() if a.end else FAR_FUTURE
+        a_end = a.end.end_of() if a.end and not a.current else FAR_FUTURE
         for b in dated[i + 1:]:
             if b.start.start_of() <= a_end and _together(a.tags, b.tags):
                 ctx.warn("W012", f"experience periods overlap: {a.organisation!r} and {b.organisation!r}", b.line, 1)

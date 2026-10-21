@@ -23,4 +23,6 @@ Reproduced failures and evidence quality — not by whether a document "beats" a
 - Tailoring selects and orders; it never adds, rewords or strengthens a claim, and verifies this on every call.
 - Job reports separate content you already have from keywords you do not. Keywords absent from your history are reported,
   never inserted.
-- Output must contain only text a human reader can see. No hidden or machine-only content.
+- Output must contain only text a human reader can see. No hidden or machine-only content. Embedded JSON is allowed only if
+  every word in it is also extractable from the page (`MirrorError` otherwise), and carries no status or evidence fields.
+- Real CVs are never marked as synthetic, so the external-testing gate can never send one anywhere.

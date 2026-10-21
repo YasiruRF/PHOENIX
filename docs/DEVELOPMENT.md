@@ -12,6 +12,7 @@ encoding experiments; without it those tests skip.
 ```
 src/phoenix/
   cvml/            language: grammar, parser, semantic, ir, tailor, bridge, coverage, cli
+  cvml/render/     Document model and the PDF / DOCX / JSON / embed back ends
   generator/       synthetic profile, VariantSpec, deterministic PDF renderer
   pdfinspect/      extractors, structural inspection
   evaluation/      reference ATS, ground-truth scoring
@@ -52,7 +53,7 @@ Review the generated report before committing the regenerated repro cases.
 
 ## Conventions
 - **Never promote a claim's status.** Any code path that changes `claimed` to `verified` is a bug.
-- **No hidden content, ever.** The renderer must only draw text a human can see. See `scope-and-ethics.md`.
+- **No hidden content, ever.** The renderer must only draw text a human can see, and embedded data must mirror the page (enforced by `embed.py`). See `scope-and-ethics.md`.
 - **Real data stays out of the repo.** Use `private/`. Tests and examples use synthetic data.
 - **Report limits where they bite.** If a bridge/renderer cannot carry something, say so at runtime, not just in docs.
 - Findings about the reference ATS must say so; do not generalise to real products.
@@ -62,6 +63,7 @@ Review the generated report before committing the regenerated repro cases.
 |---|---|
 | `tests/test_cvml.py` | parser, semantic rules, bridge, CLI |
 | `tests/test_tailor.py` | selection, guarantees, tamper detection, job report, view rules |
+| `tests/test_render.py` | document model, PDF/DOCX/JSON output, fit, embedding mirror rule, `cvml build` |
 | `tests/test_docs.py` | every complete ```cvml example in the docs parses |
 | `tests/test_experiments.py` | variants, failure classifier, runner, frozen repro cases |
 | `tests/test_reference_ats.py`, `test_generator_and_inspect.py` | the lab's components |

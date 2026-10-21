@@ -101,7 +101,7 @@ They meet at one type, `CandidateProfile`.
           tailor.py  │  select + order for a view; verify_tailoring() gates the result
                      ▼
               Tailored profile ─┬─► bridge.py ─► CandidateProfile ─► lab (render, extract, score, compare)
-                                └─► [phase D] PDF / DOCX / JSON
+                                └─► render/model.py Document ─► pdf.py | docx_out.py | json_out.py | embed.py
 ```
 
 ## Module map
@@ -114,6 +114,7 @@ They meet at one type, `CandidateProfile`.
 | `cvml/tailor.py` | View selection, ordering, decision log, job report, `verify_tailoring` | add, reword or strengthen |
 | `cvml/bridge.py` | `Profile` → lab `CandidateProfile`; reports what it cannot carry yet | |
 | `cvml/coverage.py` | Word-level transcription check against a PDF | prove equivalence |
+| `cvml/render/` | One neutral `Document`; PDF, DOCX, JSON back ends; mirror-checked embedding | draw anything a reader cannot see |
 | `cvml/cli.py` | `cvml` command | |
 
 ## Design decisions

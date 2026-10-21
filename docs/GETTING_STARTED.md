@@ -68,7 +68,15 @@ The report has three parts: keywords **covered** by this view; **available but o
 that this view hides — you decide whether to tag it for this view); and **not in your history at all** (do not add these
 unless they are true and you can evidence them).
 
-## 5. Check a PDF you already have
+## 5. Build your documents
+```bash
+cvml build private/me.cvml --view platform --out build --max-pages 2
+```
+This writes `build/me-platform.pdf`, `.docx` and `.json`, and prints a structural check of the PDF. `--max-pages` shrinks
+the font a little (never below 8.2pt) to fit; if it still doesn't fit, it says so and you decide what to cut. Details:
+[RENDERING.md](RENDERING.md). The `build/` folder is gitignored.
+
+## 6. Check a PDF you already have
 ```bash
 python -m phoenix.check_cv my_cv.pdf --keywords "Kubernetes,Terraform"
 python -m phoenix.run_ats  my_cv.pdf --job job.json --all-extractors
@@ -76,7 +84,7 @@ python -m phoenix.run_ats  my_cv.pdf --job job.json --all-extractors
 These show how three independent parsers read your PDF, and what the reference ATS makes of it. Treat the result as a
 diagnostic about *your file's parseability*, not a prediction of any real system's decision.
 
-## 6. Transcribing an existing CV
+## 7. Transcribing an existing CV
 ```bash
 cvml coverage private/me.cvml my_cv.pdf
 ```
@@ -84,5 +92,5 @@ Lists words in the PDF that are missing from your CVML and vice versa. Differenc
 and line-break artifacts.
 
 ## What you can't do yet
-Generate the final PDF/DOCX from CVML (phase D). Until then, use the tailored output (`--json`) as the source for
-your document tool of choice. See [plan.md](plan.md).
+Choose between visual templates (there is one clean single-column style), or test whether embedding JSON in a PDF changes how
+any parser reads it (phase E). See [plan.md](plan.md).
