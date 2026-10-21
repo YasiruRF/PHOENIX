@@ -10,8 +10,37 @@
 <header>
   <h1>PHOENIX <span>CVML</span></h1>
   <p class="privacy">Your CV text is sent to this server to be processed and is not stored. For full privacy, run it locally.</p>
+  <button id="btn-guide" type="button" class="link">Guide</button>
   <label id="auth" hidden>API token <input id="token" type="password" autocomplete="off"></label>
 </header>
+
+<dialog id="guide" aria-labelledby="guide-title">
+  <h2 id="guide-title">Fix your CV, step by step</h2>
+  <p class="lead">Upload the CV you already have. PHOENIX turns it into editable text you control, shows how automated parsers read it, and rebuilds
+     a clean version for each kind of job you apply for.</p>
+  <ol class="guide-steps">
+    <li><b>Import.</b> Upload a PDF, Word, text or Markdown file. You get editable CVML, a list of things to double-check, and a before/after readability score.</li>
+    <li><b>Fix.</b> Resolve the checker's findings. The <em>Write</em> tab builds bullet points from facts you give it; it never invents anything.</li>
+    <li><b>Tailor.</b> Make a version per audience (for example robotics or software) from the same facts, with a log of what was shown and why.</li>
+    <li><b>Test.</b> Score how well parsers read the file, check coverage against a job, and let the optimiser suggest layouts and content you already have.</li>
+    <li><b>Build.</b> Download PDF, Word, HTML, Markdown, plain text or JSON.</li>
+  </ol>
+  <div class="notes">
+    <p><b>Good to know</b></p>
+    <ul>
+      <li>Scores come from this project's own test parsers. They show how <em>readable</em> your file is, not how any real hiring system will rank you.</li>
+      <li>Everything imported is marked <em>claimed</em>. Nothing is verified for you, and nothing is added or reworded.</li>
+      <li id="guide-privacy">Your file is sent to this server to be processed and is not stored.</li>
+      <li>Scanned (image-only) PDFs can't be read: there is no OCR.</li>
+    </ul>
+  </div>
+  <div class="guide-actions">
+    <button id="guide-upload" type="button" class="primary">Upload my CV</button>
+    <button id="guide-example" type="button">Try the example</button>
+    <button id="guide-write" type="button">I'll write CVML myself</button>
+  </div>
+  <label class="inline"><input id="guide-hide" type="checkbox"><span>Don't show this again (the <b>Guide</b> button reopens it)</span></label>
+</dialog>
 
 <main>
   <section id="editor-pane" aria-label="Editor">
@@ -38,6 +67,7 @@
     </details>
 
     <nav class="steps" id="steps" aria-label="Workflow"></nav>
+    <p class="step-hint" id="step-hint"></p>
     <div class="tabs" role="tablist" id="tabs"></div>
 
     <div id="panel-import" class="panel" role="tabpanel">

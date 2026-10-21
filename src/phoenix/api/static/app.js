@@ -8,6 +8,13 @@ const STEPS = [["import", "1 Import", ["import"]], ["fix", "2 Fix", ["diagnostic
                ["build", "5 Build", ["build"]]];
 const TAB_LABELS = { import: "Import", diagnostics: "Diagnostics", write: "Write", decisions: "Decisions", preview: "Preview",
                      job: "Job", score: "Score", optimise: "Optimise", build: "Build" };
+const STEP_HINTS = {
+  import: "Step 1 of 5. Upload the CV you already have, or load the example.",
+  fix: "Step 2 of 5. Resolve the checker's findings. Click one to jump to its line; use Write to build a bullet from facts.",
+  tailor: "Step 3 of 5. Pick a view and see exactly what it shows and why; check a job's keywords against your real history.",
+  test: "Step 4 of 5. Score how well parsers read the file; the optimiser suggests layouts and content you already have.",
+  build: "Step 5 of 5. Choose formats and download. The PDF fits your page limit without shrinking text below a readable size.",
+};
 const TABS = STEPS.flatMap(([, , tabs]) => tabs.map((t) => [t, TAB_LABELS[t]]));
 const stepOf = (tab) => STEPS.find(([, , tabs]) => tabs.includes(tab))[0];
 
@@ -60,6 +67,7 @@ function selectTab(name) {
     b.hidden = stepOf(key) !== step;                         // only the current step's tabs are shown
   }
   $("tabs").hidden = STEPS.find(([id]) => id === step)[2].length < 2;   // a single-tab step needs no tab strip
+  $("step-hint").textContent = STEP_HINTS[step];
   for (const [id] of STEPS) {
     const s = $("step-" + id);
     if (id === step) s.setAttribute("aria-current", "step"); else s.removeAttribute("aria-current");
@@ -325,6 +333,37 @@ function insertAtCursor(text, where) {
   return true;
 }
 
+/* ------------------------------------------------------------ guide */
+const GUIDE_KEY = "phoenix-guide-seen";
+function guideSeen() { try { return localStorage.getItem(GUIDE_KEY) === "1"; } catch (_) { return false; } }   // storage can be blocked
+function rememberGuide() { try { localStorage.setItem(GUIDE_KEY, "1"); } catch (_) { /* private mode: it will simply show again */ } }
+
+function openGuide() {
+  const g = $("guide");
+  if (!g.open && typeof g.showModal === "function") g.showModal();
+  g.scrollTop = 0;                                      // always start at the title, even on a small screen
+  $("guide-upload").focus({ preventScroll: true });
+}
+function closeGuide(then) {
+  if ($("guide-hide").checked) rememberGuide();
+  $("guide").close();
+  if (then) then();
+}
+
+function setupGuide(c) {
+  const importOn = c.import_enabled !== false;
+  $("guide-upload").hidden = !importOn;
+  $("guide-privacy").textContent = importOn
+    ? "Your file is sent to this server to be processed and is not stored. For full privacy, run PHOENIX on your own machine."
+    : "CV import is switched off on this server. Paste or write CVML, or try the example.";
+  $("btn-guide").addEventListener("click", openGuide);
+  $("guide-upload").addEventListener("click", () => closeGuide(() => { selectTab("import"); $("cv-file").focus(); }));
+  $("guide-example").addEventListener("click", () => closeGuide(() => { $("btn-example").click(); selectTab("diagnostics"); }));
+  $("guide-write").addEventListener("click", () => closeGuide(() => { selectTab("diagnostics"); $("source").focus(); }));
+  $("guide").addEventListener("close", () => { if ($("guide-hide").checked) rememberGuide(); });   // Esc counts too
+  if (!guideSeen()) openGuide();
+}
+
 /* ------------------------------------------------------------ setup */
 function scheduleCheck() { clearTimeout(state.timer); state.timer = setTimeout(runCheck, 450); }
 
@@ -346,11 +385,7 @@ async function init() {
   } catch (e) { setStatus("cannot reach the server"); return; }
   const c = state.config;
   $("auth").hidden = !c.auth_required;
-  if (c.import_enabled === false) {                     // the server has switched file import off: start at Fix instead
-    $("step-import").hidden = true; $("tab-import").hidden = true;
-    clear($("panel-import")).append(el("p", { class: "muted", text: "CV import is disabled on this server. Paste or write CVML, or load the example." }));
-    selectTab("diagnostics");
-  }
+
   $("token").value = state.token;
   $("token").addEventListener("change", () => { state.token = $("token").value; sessionStorage.setItem("phoenix-token", state.token); runCheck(); });
   fillSelect("style", c.styles); fillSelect("headings", c.headings); fillSelect("w-verb", c.verbs);
@@ -368,6 +403,13 @@ async function init() {
   $("btn-build").addEventListener("click", runBuild);
   $("btn-draft").addEventListener("click", runDraft);
   $("view").addEventListener("change", () => { if (!$("panel-decisions").hidden || !$("panel-preview").hidden) tailorView(); });
+  if (c.import_enabled === false) {                     // the server has switched file import off: start at Fix instead
+    // done last, after every listener above is attached: this replaces the panel's controls
+    $("step-import").hidden = true; $("tab-import").hidden = true;
+    clear($("panel-import")).append(el("p", { class: "muted", text: "CV import is disabled on this server. Paste or write CVML, or load the example." }));
+    selectTab("diagnostics");
+  }
+  setupGuide(c);
   setStatus(`ready (v${c.version})`);
 }
 

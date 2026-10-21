@@ -51,6 +51,17 @@ def server():
     t.join(5)
 
 
+SEEN = "localStorage.setItem('phoenix-guide-seen', '1')"
+
+
+def visitor(browser, returning: bool = True, **kw):
+    """A fresh browser context. Returning visitors have already dismissed the guide."""
+    ctx = browser.new_context(**kw)
+    if returning:
+        ctx.add_init_script(SEEN)
+    return ctx.new_page()
+
+
 STEP_OF = {"import": "import", "diagnostics": "fix", "write": "fix", "decisions": "tailor", "preview": "tailor", "job": "tailor",
            "score": "test", "optimise": "test", "build": "build"}
 
@@ -66,7 +77,7 @@ def test_full_user_journey(server: str) -> None:
     problems: list[str] = []
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=CHROMIUM, args=["--no-sandbox"])
-        pg = browser.new_page(viewport={"width": 1300, "height": 900})
+        pg = visitor(browser, viewport={"width": 1300, "height": 900})
         pg.on("console", lambda m: problems.append(f"{m.type}: {m.text}") if m.type in ("error", "warning") else None)
         pg.on("pageerror", lambda e: problems.append(f"pageerror: {e}"))
         pg.goto(server)
@@ -141,7 +152,7 @@ def test_token_prompt_when_auth_is_required() -> None:
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(executable_path=CHROMIUM, args=["--no-sandbox"])
-            pg = browser.new_page()
+            pg = visitor(browser)
             pg.goto(f"http://127.0.0.1:{port}")
             expect(pg.locator("#auth")).to_be_visible()
             pg.click("#btn-example")                                    # example is an API call: needs the token
@@ -162,7 +173,7 @@ def test_upload_an_existing_cv_fix_it_and_test_it(server: str) -> None:
     problems: list[str] = []
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=CHROMIUM, args=["--no-sandbox"])
-        pg = browser.new_page(viewport={"width": 1300, "height": 900})
+        pg = visitor(browser, viewport={"width": 1300, "height": 900})
         pg.on("console", lambda m: problems.append(f"{m.type}: {m.text}") if m.type in ("error", "warning") else None)
         pg.on("pageerror", lambda e: problems.append(f"pageerror: {e}"))
         pg.goto(server)
@@ -204,3 +215,112 @@ def test_upload_an_existing_cv_fix_it_and_test_it(server: str) -> None:
         expect(pg.locator("#import-status")).to_contain_text("damaged")
         browser.close()
     assert [x for x in problems if "422" not in x] == [], problems       # the refused upload logs one expected 422
+
+
+# ---- the guide screen
+def _open(server: str, returning: bool, **kw):
+    p = sync_playwright().start()
+    browser = p.chromium.launch(executable_path=CHROMIUM, args=["--no-sandbox"])
+    pg = visitor(browser, returning, **kw)
+    pg.goto(server)
+    expect(pg.locator("#status")).to_contain_text("ready")
+    return p, browser, pg
+
+
+def test_first_visit_shows_the_guide_and_upload_leads_to_import(server: str) -> None:
+    p, browser, pg = _open(server, returning=False)
+    try:
+        expect(pg.locator("#guide")).to_be_visible()
+        expect(pg.locator("#guide h2")).to_have_text("Fix your CV, step by step")
+        steps = pg.locator("#guide .guide-steps li")
+        assert steps.count() == 5
+        for word in ("Import", "Fix", "Tailor", "Test", "Build"):
+            expect(pg.locator("#guide .guide-steps")).to_contain_text(word)
+        expect(pg.locator("#guide")).to_contain_text("not how any real hiring system will rank you")
+        pg.click("#guide-upload")
+        expect(pg.locator("#guide")).to_be_hidden()
+        expect(pg.locator("#step-import")).to_have_attribute("aria-current", "step")
+        expect(pg.locator("#step-hint")).to_contain_text("Step 1 of 5")
+        expect(pg.locator("#cv-file")).to_be_focused()
+    finally:
+        browser.close(); p.stop()
+
+
+def test_guide_example_and_write_paths(server: str) -> None:
+    p, browser, pg = _open(server, returning=False)
+    try:
+        pg.click("#guide-example")
+        expect(pg.locator("#status")).to_have_text("valid")
+        expect(pg.locator("#step-fix")).to_have_attribute("aria-current", "step")
+        assert "Jordan Avery" in pg.input_value("#source")
+        pg.click("#btn-guide")
+        expect(pg.locator("#guide")).to_be_visible()
+        pg.click("#guide-write")
+        expect(pg.locator("#guide")).to_be_hidden()
+        expect(pg.locator("#source")).to_be_focused()
+    finally:
+        browser.close(); p.stop()
+
+
+def test_dont_show_again_is_remembered_and_the_guide_button_reopens_it(server: str) -> None:
+    p = sync_playwright().start()
+    browser = p.chromium.launch(executable_path=CHROMIUM, args=["--no-sandbox"])
+    try:
+        ctx = browser.new_context()                       # same context across reloads, so localStorage persists
+        pg = ctx.new_page()
+        pg.goto(server)
+        expect(pg.locator("#guide")).to_be_visible()
+        pg.press("body", "Escape")                        # closing without ticking the box does not hide it next time
+        expect(pg.locator("#guide")).to_be_hidden()
+        pg.reload()
+        expect(pg.locator("#guide")).to_be_visible()
+        pg.check("#guide-hide")
+        pg.press("body", "Escape")
+        expect(pg.locator("#guide")).to_be_hidden()
+        pg.reload()
+        expect(pg.locator("#status")).to_contain_text("ready")
+        expect(pg.locator("#guide")).to_be_hidden()      # remembered
+        pg.click("#btn-guide")
+        expect(pg.locator("#guide")).to_be_visible()      # and always reachable
+    finally:
+        browser.close(); p.stop()
+
+
+def test_guide_adapts_when_import_is_disabled() -> None:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    srv = uvicorn.Server(uvicorn.Config(create_app(Settings(enable_import=False, rate_limit_per_min=0)), port=port, log_level="warning"))
+    t = threading.Thread(target=srv.run, daemon=True)
+    t.start()
+    while not srv.started:
+        time.sleep(0.05)
+    p = browser = None
+    try:
+        p, browser, pg = _open(f"http://127.0.0.1:{port}", returning=False)
+        expect(pg.locator("#guide")).to_be_visible()
+        expect(pg.locator("#guide-upload")).to_be_hidden()
+        expect(pg.locator("#guide-privacy")).to_contain_text("import is switched off")
+        expect(pg.locator("#step-import")).to_be_hidden()
+    finally:
+        if browser:
+            browser.close()
+        if p:
+            p.stop()
+        srv.should_exit = True
+        t.join(5)
+
+
+def test_guide_works_on_a_phone_sized_screen(server: str) -> None:
+    p, browser, pg = _open(server, returning=False, viewport={"width": 390, "height": 700})
+    try:
+        expect(pg.locator("#guide")).to_be_visible()
+        assert pg.evaluate("document.getElementById('guide').scrollTop") == 0        # opens at the title, not scrolled to a button
+        expect(pg.locator("#guide h2")).to_be_in_viewport()
+        box = pg.locator("#guide").bounding_box()
+        assert box["x"] >= 0 and box["x"] + box["width"] <= 390 + 1          # fits the width, no horizontal overflow
+        assert not pg.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
+        pg.click("#guide-upload")                                              # the primary action is reachable by scrolling
+        expect(pg.locator("#guide")).to_be_hidden()
+    finally:
+        browser.close(); p.stop()

@@ -123,7 +123,7 @@ diagnostic about *your file's parseability*, not a prediction of any real system
 pip install ".[api]"
 uvicorn phoenix.api.app:app --port 8000
 ```
-Open http://localhost:8000/. The page is a five-step flow: **1 Import** (upload your CV), **2 Fix** (diagnostics and the sentence builder),
+Open http://localhost:8000/. A **guide screen** explains the flow and lets you start by uploading your CV, trying the example, or writing CVML (tick "Don't show this again" to skip it; the **Guide** button in the header reopens it). The page is a five-step flow: **1 Import** (upload your CV), **2 Fix** (diagnostics and the sentence builder),
 **3 Tailor** (decisions, preview, job coverage), **4 Test** (score, optimise), **5 Build** (download). No file yet? Click **Load example**. The tabs are: Diagnostics (live as you type), Preview, Decisions, Job, Score,
 Optimise, Build (downloads a ZIP) and Write (the sentence builder; its **Insert** button works when your cursor is inside a block).
 It runs entirely on your machine. To host it for others, see [DEPLOYMENT.md](DEPLOYMENT.md).

@@ -1,5 +1,7 @@
 # Plan
 
+> **Pilot complete (v0.1.0).** What it contains, what is verified and what is not: [PILOT.md](PILOT.md). The sections below are the history of how it was built.
+
 ## Status
 
 | # | Milestone | Status |

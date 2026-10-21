@@ -21,6 +21,8 @@ CVML output is checked by the lab, so a CV can be built and then tested for what
 
 ## Status
 
+**Pilot complete (v0.1.0).** A guided web app and CLI, built and tested end to end. What is verified and what is not (notably the Docker image build, a real Render deploy, and any real ATS): [docs/PILOT.md](docs/PILOT.md).
+
 | Area | State |
 |---|---|
 | Lab (milestones 1–4) | Done: 72 experiments, failure taxonomy, 24 frozen repro cases. See [docs/RESULTS.md](docs/RESULTS.md). |
@@ -41,7 +43,7 @@ Details and exit criteria: [docs/plan.md](docs/plan.md).
 
 ```bash
 pip install -e ".[dev]"
-python -m pytest -q                                   # 310+ tests
+python -m pytest -q                                   # 320+ tests
 
 # Import an existing CV: CVML + scan + before/after score
 cvml import my_cv.pdf --out me.cvml
@@ -83,6 +85,7 @@ New here? Start with [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
 
 | Doc | Read it to… |
 |---|---|
+| [docs/PILOT.md](docs/PILOT.md) | what the pilot contains, what is and is not verified, what to do before sharing it |
 | [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) | go from an existing CV (or a blank file) to a tailored, tested CV |
 | [docs/IMPORT.md](docs/IMPORT.md) | how import works, how well, and its limits |
 | [docs/WRITING.md](docs/WRITING.md) | the deterministic writer: slots, verbs, lints |
