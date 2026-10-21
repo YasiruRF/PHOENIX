@@ -6,12 +6,12 @@ from .parser import parse_source
 from .semantic import analyse
 
 
-def load(text: str) -> tuple[Profile | None, list[Diagnostic]]:
-    """Parse and analyse CVML source. Returns (profile or None, diagnostics)."""
+def load(text: str, lint: bool = True) -> tuple[Profile | None, list[Diagnostic]]:
+    """Parse and analyse CVML source. Returns (profile or None, diagnostics). `lint=False` skips writing-style warnings."""
     doc, syntax = parse_source(text)
     if doc is None:
         return None, syntax
-    return analyse(doc)
+    return analyse(doc, lint=lint)
 
 
 __all__ = ["load", "Profile", "Diagnostic"]

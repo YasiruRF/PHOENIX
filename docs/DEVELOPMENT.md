@@ -66,6 +66,8 @@ Review the generated report before committing the regenerated repro cases.
 - **No hidden content, ever.** The renderer must only draw text a human can see, and embedded data must mirror the page (enforced by `embed.py`). See `scope-and-ethics.md`.
 - **Scores must be able to fail.** Any new scoring component needs a negative-control test that injects the failure it claims to measure.
 - **The optimiser only suggests.** It must never edit the source or add content; keep the guardrail tests passing.
+- **Doc examples are tested.** A fenced ```` ```cvml ```` block must be a complete valid document (`tests/test_docs.py` parses it); use
+  ```` ```cvml-fragment ```` for partial snippets.
 - **Real data stays out of the repo.** Use `private/`. Tests and examples use synthetic data.
 - **Report limits where they bite.** If a bridge/renderer cannot carry something, say so at runtime, not just in docs.
 - Findings about the reference ATS must say so; do not generalise to real products.
@@ -80,6 +82,7 @@ Review the generated report before committing the regenerated repro cases.
 | `tests/test_optimise.py` | comparator, search stop rules, guardrails (source untouched, no invented keywords), CLI |
 | `tests/test_phase_e.py` | representation experiment runner and replay of `datasets/phase_e/cases.json` |
 | `tests/test_render.py` | document model, PDF/DOCX/JSON output, fit, embedding mirror rule, `cvml build` |
+| `tests/test_writing.py` | composer (golden, determinism, no-invented-words property), structured-claim errors, lints, `draft`/`compose` |
 | `tests/test_docs.py` | every complete ```cvml example in the docs parses |
 | `tests/test_experiments.py` | variants, failure classifier, runner, frozen repro cases |
 | `tests/test_reference_ats.py`, `test_generator_and_inspect.py` | the lab's components |

@@ -39,6 +39,26 @@ class CVMLVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
+    # Visit a parse tree produced by CVMLParser#composed.
+    def visitComposed(self, ctx:CVMLParser.ComposedContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by CVMLParser#slot.
+    def visitSlot(self, ctx:CVMLParser.SlotContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by CVMLParser#SlotString.
+    def visitSlotString(self, ctx:CVMLParser.SlotStringContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by CVMLParser#SlotList.
+    def visitSlotList(self, ctx:CVMLParser.SlotListContext):
+        return self.visitChildren(ctx)
+
+
     # Visit a parse tree produced by CVMLParser#attr.
     def visitAttr(self, ctx:CVMLParser.AttrContext):
         return self.visitChildren(ctx)

@@ -1,10 +1,10 @@
-# CVML reference (v0.2)
+# CVML reference (v0.3)
 
 CVML describes a candidate's history as **claims backed by evidence**, plus **views** that say which content each
 audience sees. It is parsed with ANTLR4 ([grammar](../src/phoenix/cvml/grammar/CVML.g4)) and validated by a separate
 semantic analyser, so syntax errors and meaning errors are reported separately, as `file:line:col: severity CODE message`.
 
-Version 0.1 files are valid 0.2 files. A file may start with `cvml 0.2;` (recommended) or omit the header.
+Older files stay valid in newer versions (0.1 and 0.2 sources load unchanged). A file may start with `cvml 0.3;` (recommended) or omit the header.
 
 ## A complete example
 ```cvml
@@ -43,8 +43,9 @@ education "Example University" { degree: "B.Sc. Computer Science"; start: 2015; 
 - **Blocks:** `kind "Title" { field: value; ... claim "..." attrs; }`. The title is a string; `person` has none.
 - **Values:** strings `"..."` (escape `\"` `\\` `\n`), dates `YYYY` or `YYYY-MM`, the word `present` (for `end`), and
   lists of strings `["a", "b"]`.
-- **Claims:** `claim "text" [claimed|verified] [evidence("url", ...)] [uses("skill", ...)] [tagged("tag", ...)];`
-  Attributes may appear in any order.
+- **Claims:** `claim "text" [attributes];` or the structured form `claim verb(slot: value, ...) [attributes];`
+  (see [WRITING.md](WRITING.md)). Attributes: `claimed`|`verified`, `evidence("url", ...)`, `uses("skill", ...)`, `tagged("tag", ...)`,
+  in any order.
 - **Comments:** `// line` and `/* block */`.
 
 ## Blocks and fields
@@ -88,6 +89,12 @@ See [TAILORING.md](TAILORING.md).
 | E070 / E071 / E072 | error | unknown field (typo catcher) / wrong value type / duplicate field |
 | E073 | error | value outside its allowed set (`kind`) |
 | E080 | error | claims inside a block that cannot hold them |
+| E101 | error | structured claim: verb not in the lexicon |
+| E102 | error | structured claim: missing or empty `what` slot |
+| E103 | error | structured claim: unknown slot name |
+| E104 | error | structured claim: slot has the wrong type (string vs list) |
+| E105 | error | structured claim: `tense` is not `past` or `present` |
+| E106 | error | structured claim: duplicate slot |
 | E090 | error | duplicate view name |
 | E092 | error | unknown section name in a view |
 | W012 | warning | two `work` experiences overlap and can appear together |
@@ -95,6 +102,12 @@ See [TAILORING.md](TAILORING.md).
 | W093 | warning | a view tag matches no tagged content |
 | W094 | warning | tagged content no view can show |
 | W095 | warning | a view `order` entry matches nothing |
+| W201 | warning | weak opening ("Responsible for", "Worked on"…) |
+| W202 | warning | opens with the same word as an earlier claim in the same item |
+| W203 | warning | verb tense does not match the role (ongoing vs finished) |
+| W204 | warning | very long claim (over 40 words) |
+| W205 | warning | inconsistent ending punctuation within one item |
+| W210 | warning | ownership verb (led, managed, owned…) with no scope or evidence |
 
 Errors prevent a profile from loading; warnings do not.
 
@@ -104,6 +117,8 @@ cvml check    file.cvml                       # validate (exit 1 on errors)
 cvml dump     file.cvml                       # validated profile as JSON
 cvml views    file.cvml                       # list audiences
 cvml tailor   file.cvml --view NAME [--job job.json] [--explain] [--json]
+cvml compose  file.cvml                       # the sentence each structured claim produces, plus writing lints
+cvml draft    --verb build --what "..." [...]  # build one claim line (add -i to be prompted)
 cvml build    file.cvml --view NAME [--out DIR] [--formats pdf,docx,json] [--max-pages N] [--embed-json]
 cvml coverage file.cvml cv.pdf                # words in the PDF vs the source, both directions
 ```

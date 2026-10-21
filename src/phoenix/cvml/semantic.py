@@ -12,6 +12,7 @@ Rules (codes are stable; tests assert on them):
   W032       quantified (numeric) claim without evidence
   E040       claim `uses` a skill that is not declared in a `skills` block
   E073       field value not in its allowed set (experience `kind`)
+  E101-E106  structured claims: unknown verb / missing `what` / unknown slot / wrong slot type / bad tense / duplicate slot
   E090       duplicate view name         E092  unknown section in a view
   W093       view tag matches nothing    W094  tagged content that no view can show
   W095       view `order` entry matches no item
@@ -23,11 +24,12 @@ from __future__ import annotations
 import re
 from datetime import date
 
+from .compose import SLOTS, ComposeError, compose, lookup_verb
 from .ir import (
     SECTIONS, Award, Claim, Diagnostic, Education, Experience, PartialDate, Person, Profile, Project, SkillGroup,
     Status, View,
 )
-from .parser import SUPPORTED_VERSIONS, RawBlock, RawDocument, RawValue
+from .parser import SUPPORTED_VERSIONS, RawBlock, RawClaim, RawDocument, RawValue
 
 # kind -> {field: (type, required)}   types: string | date | enddate | list
 SPEC: dict[str, dict[str, tuple[str, bool]]] = {
@@ -118,14 +120,58 @@ def _list(f: dict[str, RawValue], k: str) -> list[str]:
     return f[k].data if k in f and f[k].kind == "list" else []
 
 
+def _compose_claim(c: RawClaim, tense: str, ctx: _Ctx) -> tuple[str, str, dict] | None:
+    """Validate a structured claim and turn it into (text, canonical verb, slots); None if it has errors."""
+    comp = c.composed
+    start = len(ctx.diags)
+    try:
+        verb = lookup_verb(comp.verb)
+    except ComposeError as e:
+        ctx.err(e.code, e.message, comp.line, comp.col)
+        return None
+    slots: dict = {}
+    for sl in comp.slots:
+        if sl.name in slots:
+            ctx.err("E106", f"duplicate slot `{sl.name}`", sl.line, sl.col)
+            continue
+        if sl.name not in SLOTS:
+            ctx.err("E103", f"unknown slot `{sl.name}` (allowed: {', '.join(SLOTS)})", sl.line, sl.col)
+            continue
+        want = SLOTS[sl.name][0]
+        if sl.kind != want:
+            ctx.err("E104", f"slot `{sl.name}` expects a {want}, got a {sl.kind}", sl.line, sl.col)
+            continue
+        slots[sl.name] = sl.data
+    if not str(slots.get("what", "")).strip() and not any(d.code in ("E103", "E104", "E106") for d in ctx.diags[start:]):
+        ctx.err("E102", "a structured claim needs a non-empty `what` slot", comp.line, comp.col)
+    if len(ctx.diags) > start:
+        return None
+    try:
+        return compose(verb.lemma, slots, tense), verb.lemma, slots  # type: ignore[arg-type]
+    except ComposeError as e:
+        ctx.err(e.code, e.message, comp.line, comp.col)
+        return None
+
+
 def _claims(b: RawBlock, ctx: _Ctx) -> list[Claim]:
+    ongoing = b.kind in ("experience", "project") and "end" in b.fields and b.fields["end"].kind == "present"
+    tense = "present" if ongoing else "past"
     out = []
     for c in b.claims:
+        verb, slots = None, {}
+        if c.composed is not None:
+            made = _compose_claim(c, tense, ctx)
+            if made is None:
+                continue
+            text, verb, slots = made
+        else:
+            text = c.text or ""
         if c.status is Status.VERIFIED and not c.evidence:
             ctx.err("E031", "claim is marked `verified` but has no evidence(...)", c.line, c.col)
-        if re.search(r"\d", c.text) and not c.evidence:
+        if re.search(r"\d", text) and not c.evidence:
             ctx.warn("W032", "quantified claim has no evidence(...)", c.line, c.col)
-        out.append(Claim(text=c.text, status=c.status, evidence=c.evidence, uses=c.uses, tags=c.tags, line=c.line))
+        out.append(Claim(text=text, verb=verb, slots=slots, status=c.status, evidence=c.evidence, uses=c.uses,
+                         tags=c.tags, line=c.line))
     return out
 
 
@@ -139,10 +185,10 @@ def _together(a: list[str], b: list[str]) -> bool:
     return not a or not b or bool(set(a) & set(b))
 
 
-def analyse(doc: RawDocument) -> tuple[Profile | None, list[Diagnostic]]:
+def analyse(doc: RawDocument, lint: bool = True) -> tuple[Profile | None, list[Diagnostic]]:
     ctx = _Ctx()
     if doc.version is not None and doc.version not in SUPPORTED_VERSIONS:
-        ctx.err("E003", f"unsupported CVML version {doc.version} (this tool reads 0.1 and 0.2)", doc.version_line, 1)
+        ctx.err("E003", f"unsupported CVML version {doc.version} (this tool reads 0.1 to 0.3)", doc.version_line, 1)
 
     persons = [b for b in doc.blocks if b.kind == "person"]
     if not persons:
@@ -249,5 +295,9 @@ def analyse(doc: RawDocument) -> tuple[Profile | None, list[Diagnostic]]:
     has_errors = any(d.severity == "error" for d in ctx.diags)
     if has_errors or person is None:
         return None, ctx.diags
-    return Profile(person=person, education=education, experience=experience, projects=projects,
-                   skills=skills, awards=awards, views=views), ctx.diags
+    profile = Profile(person=person, education=education, experience=experience, projects=projects,
+                      skills=skills, awards=awards, views=views)
+    if lint:
+        from .lint import lint_profile
+        ctx.diags.extend(lint_profile(profile))
+    return profile, ctx.diags

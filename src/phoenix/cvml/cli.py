@@ -7,6 +7,8 @@
     cvml tailor file.cvml --view NAME [--job job.json] [--explain] [--json]
     cvml build  file.cvml --view NAME [--out DIR] [--formats ...] [--style S] [--headings H] [--max-pages N] [--embed-json]
     cvml formats                  list output formats, styles and heading sets
+    cvml compose file.cvml        show the sentence each structured claim produces, plus writing lints
+    cvml draft --verb build --what "..." [--using a,b] [--scale ..] [--result ..] [-i]   build one claim line
     cvml score    file.cvml --view NAME [--job job.json] [--representations pdf,docx,...] [--normalise] [--json]
     cvml optimise file.cvml --view NAME --job job.json [--target 99] [--budget 60] [--mode climb|grid] [--max-pages N]
 """
@@ -86,6 +88,63 @@ def _build(profile, args) -> int:
             if any(f.severity == "blocker" for f in report.findings):
                 status = 1
     return status
+
+
+def _compose(profile) -> int:
+    n = 0
+    for kind, items in (("experience", profile.experience), ("project", profile.projects), ("award", profile.awards)):
+        for it in items:
+            name = getattr(it, "organisation", None) or getattr(it, "name", None) or it.title
+            for c in it.claims:
+                if c.verb:
+                    n += 1
+                    print(f"{kind} {name!r} (line {c.line}): {c.verb}(...)\n    -> {c.text}")
+    print(f"{n} structured claim(s)")
+    return 0
+
+
+def _draft(args) -> int:
+    from .compose import LEXICON, SLOTS, ComposeError, compose, to_cvml
+    if args.list_verbs:
+        by: dict[str, list[str]] = {}
+        for v in {v.lemma: v for v in LEXICON.values()}.values():
+            by.setdefault(v.kind, []).append(f"{v.lemma}/{v.past}")
+        for kind, verbs in by.items():
+            print(f"{kind:13} {', '.join(sorted(verbs))}")
+        return 0
+    slots: dict = {}
+    for name in ("what", "for", "with", "scale", "result", "tail"):
+        if getattr(args, name):
+            slots[name] = getattr(args, name)
+    if args.using:
+        slots["using"] = [x.strip() for x in args.using.split(",") if x.strip()]
+    verb = args.verb
+    if args.interactive:
+        verb = verb or input("verb (e.g. build, reduce, led; `cvml draft --list-verbs`): ").strip()
+        hints = {"what": "what you did, as an object phrase (e.g. 'an ingestion pipeline')",
+                 "using": "tools, comma-separated", "for": "who it was for", "with": "who you worked with",
+                 "scale": "size or volume", "result": "outcome as a noun phrase (e.g. 'a 60% drop in latency')",
+                 "tail": "your own words appended verbatim"}
+        for name in ("what", "using", "for", "with", "scale", "result", "tail"):
+            if name in slots:
+                continue
+            ans = input(f"{name} [{hints[name]}] (Enter to skip): ").strip()
+            if ans:
+                slots[name] = [x.strip() for x in ans.split(",") if x.strip()] if name == "using" else ans
+    if not verb:
+        print("error: give --verb (or use -i)", file=sys.stderr)
+        return 2
+    try:
+        past = compose(verb, slots, "past")
+        present = compose(verb, slots, "present")
+        line = to_cvml(verb, slots)
+    except ComposeError as e:
+        print(f"error {e.code}: {e.message}", file=sys.stderr)
+        return 1
+    print(f"past tense:    {past}")
+    print(f"present tense: {present}")
+    print(f"\nCVML line (tense follows the role it sits in):\n  {line}")
+    return 0
 
 
 def _load_job(path: str):
@@ -217,6 +276,14 @@ def main(argv: list[str] | None = None) -> int:
         sp.add_argument("path")
     sub.add_parser("views").add_argument("path")
     sub.add_parser("formats")
+    sub.add_parser("compose").add_argument("path")
+    dr = sub.add_parser("draft")
+    dr.add_argument("--verb", help="a lexicon verb, e.g. build, led, reduce (see `cvml draft --list-verbs`)")
+    for slot in ("what", "using", "for", "with", "scale", "result", "tail"):
+        dr.add_argument(f"--{slot}", help=("comma-separated list" if slot == "using" else "text"))
+    dr.add_argument("--tense", choices=["past", "present"], default=None)
+    dr.add_argument("-i", "--interactive", action="store_true", help="prompt for every slot not given")
+    dr.add_argument("--list-verbs", action="store_true")
     sc = sub.add_parser("score")
     sc.add_argument("path")
     sc.add_argument("--view", required=True)
@@ -263,6 +330,8 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     if args.cmd == "formats":
         return _formats()
+    if args.cmd == "draft":
+        return _draft(args)
 
     profile, diags = load(Path(args.path).read_text(encoding="utf-8"))
     for d in diags:
@@ -271,6 +340,8 @@ def main(argv: list[str] | None = None) -> int:
     if profile is None:
         print(f"{args.path}: {errors} error(s)", file=sys.stderr)
         return 1
+    if args.cmd == "compose":
+        return _compose(profile)
     if args.cmd == "score":
         return _score(profile, args)
     if args.cmd == "optimise":

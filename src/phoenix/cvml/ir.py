@@ -48,6 +48,8 @@ class Diagnostic(BaseModel):
 
 class Claim(BaseModel):
     text: str
+    verb: str | None = None                      # canonical verb, if the claim was composed from slots
+    slots: dict[str, str | list[str]] = {}       # the author's slot values, if composed
     status: Status = Status.CLAIMED
     evidence: list[str] = []
     uses: list[str] = []
@@ -139,7 +141,7 @@ class View(BaseModel):
 
 
 class Profile(BaseModel):
-    version: str = "0.2"
+    version: str = "0.3"
     person: Person
     education: list[Education] = []
     experience: list[Experience] = []

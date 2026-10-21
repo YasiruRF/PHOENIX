@@ -1,5 +1,5 @@
 /*
- * CVML v0.2 -- Candidate Capability Language.
+ * CVML v0.3 -- Candidate Capability Language.
  *
  * Syntax only. Which fields a block accepts, date ordering, evidence rules, etc.
  * live in the semantic analyser (semantic.py), so syntax errors and meaning errors
@@ -18,7 +18,16 @@ member   : field | claim ;
 
 field    : name=IDENT ':' value ';' ;
 
-claim    : CLAIM text=STRING attr* ';' ;
+claim    : CLAIM (text=STRING | composed) attr* ';' ;
+
+// structured claim: build(what: "...", using: ["a", "b"], result: "...") -- turned into a sentence deterministically
+composed : verb=IDENT '(' slot (',' slot)* ')' ;
+
+slot     : name=IDENT ':' slotvalue ;
+
+slotvalue : STRING                              # SlotString
+          | '[' (STRING (',' STRING)*)? ']'     # SlotList
+          ;
 
 attr     : status=(CLAIMED | VERIFIED)
          | EVIDENCE '(' STRING (',' STRING)* ')'

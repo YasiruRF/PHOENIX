@@ -17,7 +17,7 @@ from ._gen.CVMLParser import CVMLParser
 from ._gen.CVMLVisitor import CVMLVisitor
 from .ir import Diagnostic, PartialDate, Status
 
-SUPPORTED_VERSIONS = {"0.1", "0.2"}  # 0.1 sources are valid 0.2 sources
+SUPPORTED_VERSIONS = {"0.1", "0.2", "0.3"}  # older sources are valid in newer versions
 
 
 @dataclass
@@ -29,8 +29,25 @@ class RawValue:
 
 
 @dataclass
+class RawSlot:
+    name: str
+    kind: str  # string | list
+    data: Any
+    line: int
+    col: int
+
+
+@dataclass
+class RawComposed:
+    verb: str
+    line: int
+    col: int
+    slots: list[RawSlot] = field(default_factory=list)
+
+
+@dataclass
 class RawClaim:
-    text: str
+    text: str | None
     status: Status
     evidence: list[str]
     uses: list[str]
@@ -38,6 +55,7 @@ class RawClaim:
     col: int
     status_set: bool = False
     tags: list[str] = field(default_factory=list)
+    composed: RawComposed | None = None
 
 
 @dataclass
@@ -107,8 +125,18 @@ class _Builder(CVMLVisitor):
                         tags += [_unquote(s.getText()) for s in a.STRING()]
                     else:
                         uses += [_unquote(s.getText()) for s in a.STRING()]
-                block.claims.append(RawClaim(_unquote(c.text.text), status, evidence, uses,
-                                             c.start.line, c.start.column + 1, status_set, tags))
+                composed = None
+                if c.composed() is not None:
+                    comp = c.composed()
+                    composed = RawComposed(comp.verb.text, comp.start.line, comp.start.column + 1)
+                    for sl in comp.slot():
+                        v = sl.slotvalue()
+                        data = [_unquote(x.getText()) for x in v.STRING()] if hasattr(v, "LBRACK") or v.getText().startswith("[") \
+                            else _unquote(v.getText())
+                        composed.slots.append(RawSlot(sl.name.text, "list" if isinstance(data, list) else "string", data,
+                                                      sl.start.line, sl.start.column + 1))
+                block.claims.append(RawClaim(_unquote(c.text.text) if c.text is not None else None, status, evidence,
+                                             uses, c.start.line, c.start.column + 1, status_set, tags, composed))
         return block
 
     def visitStringValue(self, ctx):  # noqa: N802

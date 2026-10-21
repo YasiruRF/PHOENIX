@@ -25,7 +25,7 @@ def test_cvml_example_is_valid(name: str, index: int, source: str) -> None:
 
 def test_documented_diagnostic_codes_exist_in_the_analyser() -> None:
     documented = set(re.findall(r"\b([ESW]\d{3})\b", (ROOT / "docs" / "cvml.md").read_text(encoding="utf-8")))
-    implemented = set(re.findall(r"\b([ESW]\d{3})\b", (ROOT / "src/phoenix/cvml/semantic.py").read_text()
-                                 + (ROOT / "src/phoenix/cvml/parser.py").read_text()))
+    implemented = set(re.findall(r"\b([ESW]\d{3})\b", "".join(
+        p.read_text(encoding="utf-8") for p in (ROOT / "src/phoenix/cvml").glob("*.py"))))
     assert documented <= implemented | {"S001"}, documented - implemented
     assert implemented - {"S001"} <= documented, f"undocumented codes: {implemented - documented}"
