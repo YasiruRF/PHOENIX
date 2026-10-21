@@ -64,8 +64,8 @@ The IR extends `CandidateProfile`, so the generator, ground truth and battery ke
 
 | Phase | Deliverable | Exit criteria |
 | --- | --- | --- |
-| A. Language | ANTLR4 grammar, generated Python parser, Pydantic IR, line/column diagnostics. Constructs: person, education, experience, project, skill, award, evidence. Each claim is `claimed` or `verified`. | Both real CVs transcribed to CVML parse with no data loss, checked against the PDFs |
-| B. Semantic analyser | Required fields, date order/overlap, duplicates, evidence required for quantified claims, declared-skill references. `claimed` is never promoted to `verified`. | Invalid-source test suite, one clear diagnostic per rule |
+| A. Language **(done)** | ANTLR4 grammar, generated Python parser, Pydantic IR, line/column diagnostics. Constructs: person, education, experience, project, skill, award, evidence. Each claim is `claimed` or `verified`. | Both real CVs transcribed to CVML parse with no data loss, checked against the PDFs |
+| B. Semantic analyser **(done)** | Required fields, date order/overlap, duplicates, evidence required for quantified claims, declared-skill references. `claimed` is never promoted to `verified`. | Invalid-source test suite, one clear diagnostic per rule |
 | C. Tailoring | Job spec → selection and ordering of existing facts only; every omission/reorder logged; never adds or strengthens a claim. | Robotics and software CVs regenerate from one source with the same facts, different emphasis |
 | D. Compiler back ends | PDF (safe layout found by the lab), DOCX, JSON. Any embedded machine-readable data must mirror the visible text; a check enforces this. | All outputs pass structural inspection with no warnings |
 | E. Lab integration | "Representation" becomes an experiment variable (plain PDF, PDF + embedded JSON, DOCX). Taxonomy and repro format extended; RESULTS regenerated. | ≥3 representations × 3 extractors × normalisation on/off, reproducible, frozen cases |
@@ -80,3 +80,16 @@ The IR extends `CandidateProfile`, so the generator, ground truth and battery ke
 - Parsers may ignore everything except visible text, making Phase E's headline result a null. That is still a valid finding.
 - Reference-ATS results are not evidence about real systems.
 - Grammar sprawl: keep v0.1 small, extend only when a real CV needs a construct.
+
+## Phase 2 progress
+
+- **A and B done.** Grammar + generated parser, typed IR, 16 diagnostic codes, `cvml check|dump|coverage`, 22 CVML tests
+  (full suite 82 passing). Reference: [docs/cvml.md](cvml.md).
+- Exit criterion met: both real CVs transcribed (kept in gitignored `private/`) parse with 0 errors, and `cvml coverage`
+  shows no content lost (remaining differences are headings, month names, `Ongoing`→`present`, line-break hyphens).
+- Transcribing real data forced additions at the semantic layer only (grammar unchanged): optional `degree`, `stack`,
+  `team`, award `end`/`detail`. This supports keeping syntax and semantics separate.
+- Finding: W012 flagged all legitimate concurrent roles (3 of 3 CV roles overlap). It stays a warning; candidate for
+  tuning (e.g. suppress for volunteer/leadership roles) once `kind` exists.
+- Next: Phase C. The two CVs share the same education, leadership, many awards and one internship described with
+  different claims per audience, so the "view" design should be driven by that diff.

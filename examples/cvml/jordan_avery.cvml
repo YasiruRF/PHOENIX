@@ -1,0 +1,35 @@
+// Synthetic example candidate. Mirrors phoenix.generator.profile.SAMPLE_PROFILE so the lab and CVML agree.
+cvml 0.1;
+
+person {
+  name: "Jordan Avery";
+  email: "jordan.avery@example.com";
+  phone: "+1-555-0100";
+  summary: "Backend engineer with 5 years building distributed data pipelines in Python and Go, focused on reliability and observability.";
+}
+
+skills "Languages" { items: ["Python", "Go"]; }
+skills "Platform" { items: ["Kubernetes", "PostgreSQL", "Kafka", "Confluent", "Terraform", "AWS"]; }
+
+experience "Riverline Data" {
+  role: "Senior Backend Engineer";
+  start: 2022-03;
+  end: present;
+  claim "Designed a Kafka-based ingestion pipeline processing 40M events/day." claimed uses("Kafka");
+  claim "Migrated a monolith's billing module to a Go microservice, cutting p99 latency by 60%." claimed uses("Go");
+  claim "Introduced Terraform-managed infrastructure across 3 AWS accounts." claimed uses("Terraform", "AWS");
+}
+
+experience "Lattice Works" {
+  role: "Backend Engineer";
+  start: 2019-06;
+  end: 2022-02;
+  claim "Built REST and gRPC APIs in Python for an internal analytics platform." claimed uses("Python");
+  claim "Owned on-call rotation for a PostgreSQL-backed service with 99.95% uptime." claimed uses("PostgreSQL");
+}
+
+education "Université de Montréal" {
+  degree: "B.Sc. Computer Science";
+  start: 2015;
+  end: 2019;
+}

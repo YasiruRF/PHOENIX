@@ -1,0 +1,135 @@
+"""CVML intermediate representation.
+
+Every claim carries a verification status that comes only from the source file.
+Nothing in this package promotes `claimed` to `verified`.
+"""
+from __future__ import annotations
+
+from datetime import date
+from enum import Enum
+from typing import Literal
+
+from pydantic import BaseModel
+
+
+class Status(str, Enum):
+    CLAIMED = "claimed"
+    VERIFIED = "verified"
+
+
+class PartialDate(BaseModel, frozen=True):
+    year: int
+    month: int | None = None
+
+    def __str__(self) -> str:
+        return f"{self.year:04d}-{self.month:02d}" if self.month else f"{self.year:04d}"
+
+    def start_of(self) -> date:
+        return date(self.year, self.month or 1, 1)
+
+    def end_of(self) -> date:
+        """Last day of the period the date denotes (a bare year means the whole year)."""
+        if self.month is None:
+            return date(self.year, 12, 31)
+        nxt = date(self.year + (self.month == 12), self.month % 12 + 1, 1)
+        return date.fromordinal(nxt.toordinal() - 1)
+
+
+class Diagnostic(BaseModel):
+    severity: Literal["error", "warning"]
+    code: str
+    message: str
+    line: int
+    col: int
+
+    def format(self, path: str = "<input>") -> str:
+        return f"{path}:{self.line}:{self.col}: {self.severity} {self.code}: {self.message}"
+
+
+class Claim(BaseModel):
+    text: str
+    status: Status = Status.CLAIMED
+    evidence: list[str] = []
+    uses: list[str] = []
+    line: int = 0
+
+
+class Person(BaseModel):
+    name: str
+    email: str
+    phone: str | None = None
+    location: str | None = None
+    headline: str | None = None
+    summary: str | None = None
+    links: list[str] = []
+
+
+class Education(BaseModel):
+    institution: str
+    degree: str | None = None
+    start: PartialDate
+    end: PartialDate | None = None  # None = ongoing
+    location: str | None = None
+    notes: str | None = None
+    line: int = 0
+
+
+class Experience(BaseModel):
+    organisation: str
+    role: str
+    start: PartialDate
+    end: PartialDate | None = None  # None = present
+    location: str | None = None
+    stack: list[str] = []
+    claims: list[Claim] = []
+    line: int = 0
+
+
+class Project(BaseModel):
+    name: str
+    role: str | None = None
+    start: PartialDate | None = None
+    end: PartialDate | None = None
+    link: str | None = None
+    stack: list[str] = []
+    team: str | None = None
+    claims: list[Claim] = []
+    line: int = 0
+
+
+class SkillGroup(BaseModel):
+    category: str
+    items: list[str]
+
+
+class Award(BaseModel):
+    title: str
+    issuer: str | None = None
+    date: PartialDate | None = None
+    end: PartialDate | None = None
+    detail: str | None = None
+    claims: list[Claim] = []
+    line: int = 0
+
+
+class Profile(BaseModel):
+    version: str = "0.1"
+    person: Person
+    education: list[Education] = []
+    experience: list[Experience] = []
+    projects: list[Project] = []
+    skills: list[SkillGroup] = []
+    awards: list[Award] = []
+
+    def all_claims(self) -> list[Claim]:
+        out: list[Claim] = []
+        for group in (*self.experience, *self.projects, *self.awards):
+            out.extend(group.claims)
+        return out
+
+    def declared_skills(self) -> list[str]:
+        seen: dict[str, str] = {}
+        for g in self.skills:
+            for s in g.items:
+                seen.setdefault(s.lower(), s)
+        return list(seen.values())

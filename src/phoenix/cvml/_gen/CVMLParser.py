@@ -1,0 +1,777 @@
+# Generated from grammar/CVML.g4 by ANTLR 4.13.2
+# encoding: utf-8
+from antlr4 import *
+from io import StringIO
+import sys
+if sys.version_info[1] > 5:
+	from typing import TextIO
+else:
+	from typing.io import TextIO
+
+def serializedATN():
+    return [
+        4,1,29,106,2,0,7,0,2,1,7,1,2,2,7,2,2,3,7,3,2,4,7,4,2,5,7,5,2,6,7,
+        6,2,7,7,7,1,0,3,0,18,8,0,1,0,5,0,21,8,0,10,0,12,0,24,9,0,1,0,1,0,
+        1,1,1,1,1,1,1,1,1,2,1,2,3,2,34,8,2,1,2,1,2,5,2,38,8,2,10,2,12,2,
+        41,9,2,1,2,1,2,1,3,1,3,3,3,47,8,3,1,4,1,4,1,4,1,4,1,4,1,5,1,5,1,
+        5,5,5,57,8,5,10,5,12,5,60,9,5,1,5,1,5,1,6,1,6,1,6,1,6,1,6,1,6,5,
+        6,70,8,6,10,6,12,6,73,9,6,1,6,1,6,1,6,1,6,1,6,1,6,5,6,81,8,6,10,
+        6,12,6,84,9,6,1,6,3,6,87,8,6,1,7,1,7,1,7,1,7,1,7,1,7,1,7,5,7,96,
+        8,7,10,7,12,7,99,9,7,3,7,101,8,7,1,7,3,7,104,8,7,1,7,0,0,8,0,2,4,
+        6,8,10,12,14,0,2,1,0,11,16,1,0,18,19,112,0,17,1,0,0,0,2,27,1,0,0,
+        0,4,31,1,0,0,0,6,46,1,0,0,0,8,48,1,0,0,0,10,53,1,0,0,0,12,86,1,0,
+        0,0,14,103,1,0,0,0,16,18,3,2,1,0,17,16,1,0,0,0,17,18,1,0,0,0,18,
+        22,1,0,0,0,19,21,3,4,2,0,20,19,1,0,0,0,21,24,1,0,0,0,22,20,1,0,0,
+        0,22,23,1,0,0,0,23,25,1,0,0,0,24,22,1,0,0,0,25,26,5,0,0,1,26,1,1,
+        0,0,0,27,28,5,10,0,0,28,29,5,23,0,0,29,30,5,1,0,0,30,3,1,0,0,0,31,
+        33,7,0,0,0,32,34,5,26,0,0,33,32,1,0,0,0,33,34,1,0,0,0,34,35,1,0,
+        0,0,35,39,5,2,0,0,36,38,3,6,3,0,37,36,1,0,0,0,38,41,1,0,0,0,39,37,
+        1,0,0,0,39,40,1,0,0,0,40,42,1,0,0,0,41,39,1,0,0,0,42,43,5,3,0,0,
+        43,5,1,0,0,0,44,47,3,8,4,0,45,47,3,10,5,0,46,44,1,0,0,0,46,45,1,
+        0,0,0,47,7,1,0,0,0,48,49,5,25,0,0,49,50,5,4,0,0,50,51,3,14,7,0,51,
+        52,5,1,0,0,52,9,1,0,0,0,53,54,5,17,0,0,54,58,5,26,0,0,55,57,3,12,
+        6,0,56,55,1,0,0,0,57,60,1,0,0,0,58,56,1,0,0,0,58,59,1,0,0,0,59,61,
+        1,0,0,0,60,58,1,0,0,0,61,62,5,1,0,0,62,11,1,0,0,0,63,87,7,1,0,0,
+        64,65,5,20,0,0,65,66,5,5,0,0,66,71,5,26,0,0,67,68,5,6,0,0,68,70,
+        5,26,0,0,69,67,1,0,0,0,70,73,1,0,0,0,71,69,1,0,0,0,71,72,1,0,0,0,
+        72,74,1,0,0,0,73,71,1,0,0,0,74,87,5,7,0,0,75,76,5,21,0,0,76,77,5,
+        5,0,0,77,82,5,26,0,0,78,79,5,6,0,0,79,81,5,26,0,0,80,78,1,0,0,0,
+        81,84,1,0,0,0,82,80,1,0,0,0,82,83,1,0,0,0,83,85,1,0,0,0,84,82,1,
+        0,0,0,85,87,5,7,0,0,86,63,1,0,0,0,86,64,1,0,0,0,86,75,1,0,0,0,87,
+        13,1,0,0,0,88,104,5,26,0,0,89,104,5,24,0,0,90,104,5,22,0,0,91,100,
+        5,8,0,0,92,97,5,26,0,0,93,94,5,6,0,0,94,96,5,26,0,0,95,93,1,0,0,
+        0,96,99,1,0,0,0,97,95,1,0,0,0,97,98,1,0,0,0,98,101,1,0,0,0,99,97,
+        1,0,0,0,100,92,1,0,0,0,100,101,1,0,0,0,101,102,1,0,0,0,102,104,5,
+        9,0,0,103,88,1,0,0,0,103,89,1,0,0,0,103,90,1,0,0,0,103,91,1,0,0,
+        0,104,15,1,0,0,0,12,17,22,33,39,46,58,71,82,86,97,100,103
+    ]
+
+class CVMLParser ( Parser ):
+
+    grammarFileName = "CVML.g4"
+
+    atn = ATNDeserializer().deserialize(serializedATN())
+
+    decisionsToDFA = [ DFA(ds, i) for i, ds in enumerate(atn.decisionToState) ]
+
+    sharedContextCache = PredictionContextCache()
+
+    literalNames = [ "<INVALID>", "';'", "'{'", "'}'", "':'", "'('", "','", 
+                     "')'", "'['", "']'", "'cvml'", "'person'", "'education'", 
+                     "'experience'", "'project'", "'skills'", "'award'", 
+                     "'claim'", "'claimed'", "'verified'", "'evidence'", 
+                     "'uses'", "'present'" ]
+
+    symbolicNames = [ "<INVALID>", "<INVALID>", "<INVALID>", "<INVALID>", 
+                      "<INVALID>", "<INVALID>", "<INVALID>", "<INVALID>", 
+                      "<INVALID>", "<INVALID>", "CVML", "PERSON", "EDUCATION", 
+                      "EXPERIENCE", "PROJECT", "SKILLS", "AWARD", "CLAIM", 
+                      "CLAIMED", "VERIFIED", "EVIDENCE", "USES", "PRESENT", 
+                      "VERSION", "DATE", "IDENT", "STRING", "LINE_COMMENT", 
+                      "BLOCK_COMMENT", "WS" ]
+
+    RULE_document = 0
+    RULE_header = 1
+    RULE_block = 2
+    RULE_member = 3
+    RULE_field = 4
+    RULE_claim = 5
+    RULE_attr = 6
+    RULE_value = 7
+
+    ruleNames =  [ "document", "header", "block", "member", "field", "claim", 
+                   "attr", "value" ]
+
+    EOF = Token.EOF
+    T__0=1
+    T__1=2
+    T__2=3
+    T__3=4
+    T__4=5
+    T__5=6
+    T__6=7
+    T__7=8
+    T__8=9
+    CVML=10
+    PERSON=11
+    EDUCATION=12
+    EXPERIENCE=13
+    PROJECT=14
+    SKILLS=15
+    AWARD=16
+    CLAIM=17
+    CLAIMED=18
+    VERIFIED=19
+    EVIDENCE=20
+    USES=21
+    PRESENT=22
+    VERSION=23
+    DATE=24
+    IDENT=25
+    STRING=26
+    LINE_COMMENT=27
+    BLOCK_COMMENT=28
+    WS=29
+
+    def __init__(self, input:TokenStream, output:TextIO = sys.stdout):
+        super().__init__(input, output)
+        self.checkVersion("4.13.2")
+        self._interp = ParserATNSimulator(self, self.atn, self.decisionsToDFA, self.sharedContextCache)
+        self._predicates = None
+
+
+
+
+    class DocumentContext(ParserRuleContext):
+        __slots__ = 'parser'
+
+        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+            super().__init__(parent, invokingState)
+            self.parser = parser
+
+        def EOF(self):
+            return self.getToken(CVMLParser.EOF, 0)
+
+        def header(self):
+            return self.getTypedRuleContext(CVMLParser.HeaderContext,0)
+
+
+        def block(self, i:int=None):
+            if i is None:
+                return self.getTypedRuleContexts(CVMLParser.BlockContext)
+            else:
+                return self.getTypedRuleContext(CVMLParser.BlockContext,i)
+
+
+        def getRuleIndex(self):
+            return CVMLParser.RULE_document
+
+        def accept(self, visitor:ParseTreeVisitor):
+            if hasattr( visitor, "visitDocument" ):
+                return visitor.visitDocument(self)
+            else:
+                return visitor.visitChildren(self)
+
+
+
+
+    def document(self):
+
+        localctx = CVMLParser.DocumentContext(self, self._ctx, self.state)
+        self.enterRule(localctx, 0, self.RULE_document)
+        self._la = 0 # Token type
+        try:
+            self.enterOuterAlt(localctx, 1)
+            self.state = 17
+            self._errHandler.sync(self)
+            _la = self._input.LA(1)
+            if _la==10:
+                self.state = 16
+                self.header()
+
+
+            self.state = 22
+            self._errHandler.sync(self)
+            _la = self._input.LA(1)
+            while (((_la) & ~0x3f) == 0 and ((1 << _la) & 129024) != 0):
+                self.state = 19
+                self.block()
+                self.state = 24
+                self._errHandler.sync(self)
+                _la = self._input.LA(1)
+
+            self.state = 25
+            self.match(CVMLParser.EOF)
+        except RecognitionException as re:
+            localctx.exception = re
+            self._errHandler.reportError(self, re)
+            self._errHandler.recover(self, re)
+        finally:
+            self.exitRule()
+        return localctx
+
+
+    class HeaderContext(ParserRuleContext):
+        __slots__ = 'parser'
+
+        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+            super().__init__(parent, invokingState)
+            self.parser = parser
+
+        def CVML(self):
+            return self.getToken(CVMLParser.CVML, 0)
+
+        def VERSION(self):
+            return self.getToken(CVMLParser.VERSION, 0)
+
+        def getRuleIndex(self):
+            return CVMLParser.RULE_header
+
+        def accept(self, visitor:ParseTreeVisitor):
+            if hasattr( visitor, "visitHeader" ):
+                return visitor.visitHeader(self)
+            else:
+                return visitor.visitChildren(self)
+
+
+
+
+    def header(self):
+
+        localctx = CVMLParser.HeaderContext(self, self._ctx, self.state)
+        self.enterRule(localctx, 2, self.RULE_header)
+        try:
+            self.enterOuterAlt(localctx, 1)
+            self.state = 27
+            self.match(CVMLParser.CVML)
+            self.state = 28
+            self.match(CVMLParser.VERSION)
+            self.state = 29
+            self.match(CVMLParser.T__0)
+        except RecognitionException as re:
+            localctx.exception = re
+            self._errHandler.reportError(self, re)
+            self._errHandler.recover(self, re)
+        finally:
+            self.exitRule()
+        return localctx
+
+
+    class BlockContext(ParserRuleContext):
+        __slots__ = 'parser'
+
+        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+            super().__init__(parent, invokingState)
+            self.parser = parser
+            self.kind = None # Token
+            self.title = None # Token
+
+        def PERSON(self):
+            return self.getToken(CVMLParser.PERSON, 0)
+
+        def EDUCATION(self):
+            return self.getToken(CVMLParser.EDUCATION, 0)
+
+        def EXPERIENCE(self):
+            return self.getToken(CVMLParser.EXPERIENCE, 0)
+
+        def PROJECT(self):
+            return self.getToken(CVMLParser.PROJECT, 0)
+
+        def SKILLS(self):
+            return self.getToken(CVMLParser.SKILLS, 0)
+
+        def AWARD(self):
+            return self.getToken(CVMLParser.AWARD, 0)
+
+        def member(self, i:int=None):
+            if i is None:
+                return self.getTypedRuleContexts(CVMLParser.MemberContext)
+            else:
+                return self.getTypedRuleContext(CVMLParser.MemberContext,i)
+
+
+        def STRING(self):
+            return self.getToken(CVMLParser.STRING, 0)
+
+        def getRuleIndex(self):
+            return CVMLParser.RULE_block
+
+        def accept(self, visitor:ParseTreeVisitor):
+            if hasattr( visitor, "visitBlock" ):
+                return visitor.visitBlock(self)
+            else:
+                return visitor.visitChildren(self)
+
+
+
+
+    def block(self):
+
+        localctx = CVMLParser.BlockContext(self, self._ctx, self.state)
+        self.enterRule(localctx, 4, self.RULE_block)
+        self._la = 0 # Token type
+        try:
+            self.enterOuterAlt(localctx, 1)
+            self.state = 31
+            localctx.kind = self._input.LT(1)
+            _la = self._input.LA(1)
+            if not((((_la) & ~0x3f) == 0 and ((1 << _la) & 129024) != 0)):
+                localctx.kind = self._errHandler.recoverInline(self)
+            else:
+                self._errHandler.reportMatch(self)
+                self.consume()
+            self.state = 33
+            self._errHandler.sync(self)
+            _la = self._input.LA(1)
+            if _la==26:
+                self.state = 32
+                localctx.title = self.match(CVMLParser.STRING)
+
+
+            self.state = 35
+            self.match(CVMLParser.T__1)
+            self.state = 39
+            self._errHandler.sync(self)
+            _la = self._input.LA(1)
+            while _la==17 or _la==25:
+                self.state = 36
+                self.member()
+                self.state = 41
+                self._errHandler.sync(self)
+                _la = self._input.LA(1)
+
+            self.state = 42
+            self.match(CVMLParser.T__2)
+        except RecognitionException as re:
+            localctx.exception = re
+            self._errHandler.reportError(self, re)
+            self._errHandler.recover(self, re)
+        finally:
+            self.exitRule()
+        return localctx
+
+
+    class MemberContext(ParserRuleContext):
+        __slots__ = 'parser'
+
+        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+            super().__init__(parent, invokingState)
+            self.parser = parser
+
+        def field(self):
+            return self.getTypedRuleContext(CVMLParser.FieldContext,0)
+
+
+        def claim(self):
+            return self.getTypedRuleContext(CVMLParser.ClaimContext,0)
+
+
+        def getRuleIndex(self):
+            return CVMLParser.RULE_member
+
+        def accept(self, visitor:ParseTreeVisitor):
+            if hasattr( visitor, "visitMember" ):
+                return visitor.visitMember(self)
+            else:
+                return visitor.visitChildren(self)
+
+
+
+
+    def member(self):
+
+        localctx = CVMLParser.MemberContext(self, self._ctx, self.state)
+        self.enterRule(localctx, 6, self.RULE_member)
+        try:
+            self.state = 46
+            self._errHandler.sync(self)
+            token = self._input.LA(1)
+            if token in [25]:
+                self.enterOuterAlt(localctx, 1)
+                self.state = 44
+                self.field()
+                pass
+            elif token in [17]:
+                self.enterOuterAlt(localctx, 2)
+                self.state = 45
+                self.claim()
+                pass
+            else:
+                raise NoViableAltException(self)
+
+        except RecognitionException as re:
+            localctx.exception = re
+            self._errHandler.reportError(self, re)
+            self._errHandler.recover(self, re)
+        finally:
+            self.exitRule()
+        return localctx
+
+
+    class FieldContext(ParserRuleContext):
+        __slots__ = 'parser'
+
+        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+            super().__init__(parent, invokingState)
+            self.parser = parser
+            self.name = None # Token
+
+        def value(self):
+            return self.getTypedRuleContext(CVMLParser.ValueContext,0)
+
+
+        def IDENT(self):
+            return self.getToken(CVMLParser.IDENT, 0)
+
+        def getRuleIndex(self):
+            return CVMLParser.RULE_field
+
+        def accept(self, visitor:ParseTreeVisitor):
+            if hasattr( visitor, "visitField" ):
+                return visitor.visitField(self)
+            else:
+                return visitor.visitChildren(self)
+
+
+
+
+    def field(self):
+
+        localctx = CVMLParser.FieldContext(self, self._ctx, self.state)
+        self.enterRule(localctx, 8, self.RULE_field)
+        try:
+            self.enterOuterAlt(localctx, 1)
+            self.state = 48
+            localctx.name = self.match(CVMLParser.IDENT)
+            self.state = 49
+            self.match(CVMLParser.T__3)
+            self.state = 50
+            self.value()
+            self.state = 51
+            self.match(CVMLParser.T__0)
+        except RecognitionException as re:
+            localctx.exception = re
+            self._errHandler.reportError(self, re)
+            self._errHandler.recover(self, re)
+        finally:
+            self.exitRule()
+        return localctx
+
+
+    class ClaimContext(ParserRuleContext):
+        __slots__ = 'parser'
+
+        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+            super().__init__(parent, invokingState)
+            self.parser = parser
+            self.text = None # Token
+
+        def CLAIM(self):
+            return self.getToken(CVMLParser.CLAIM, 0)
+
+        def STRING(self):
+            return self.getToken(CVMLParser.STRING, 0)
+
+        def attr(self, i:int=None):
+            if i is None:
+                return self.getTypedRuleContexts(CVMLParser.AttrContext)
+            else:
+                return self.getTypedRuleContext(CVMLParser.AttrContext,i)
+
+
+        def getRuleIndex(self):
+            return CVMLParser.RULE_claim
+
+        def accept(self, visitor:ParseTreeVisitor):
+            if hasattr( visitor, "visitClaim" ):
+                return visitor.visitClaim(self)
+            else:
+                return visitor.visitChildren(self)
+
+
+
+
+    def claim(self):
+
+        localctx = CVMLParser.ClaimContext(self, self._ctx, self.state)
+        self.enterRule(localctx, 10, self.RULE_claim)
+        self._la = 0 # Token type
+        try:
+            self.enterOuterAlt(localctx, 1)
+            self.state = 53
+            self.match(CVMLParser.CLAIM)
+            self.state = 54
+            localctx.text = self.match(CVMLParser.STRING)
+            self.state = 58
+            self._errHandler.sync(self)
+            _la = self._input.LA(1)
+            while (((_la) & ~0x3f) == 0 and ((1 << _la) & 3932160) != 0):
+                self.state = 55
+                self.attr()
+                self.state = 60
+                self._errHandler.sync(self)
+                _la = self._input.LA(1)
+
+            self.state = 61
+            self.match(CVMLParser.T__0)
+        except RecognitionException as re:
+            localctx.exception = re
+            self._errHandler.reportError(self, re)
+            self._errHandler.recover(self, re)
+        finally:
+            self.exitRule()
+        return localctx
+
+
+    class AttrContext(ParserRuleContext):
+        __slots__ = 'parser'
+
+        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+            super().__init__(parent, invokingState)
+            self.parser = parser
+            self.status = None # Token
+
+        def CLAIMED(self):
+            return self.getToken(CVMLParser.CLAIMED, 0)
+
+        def VERIFIED(self):
+            return self.getToken(CVMLParser.VERIFIED, 0)
+
+        def EVIDENCE(self):
+            return self.getToken(CVMLParser.EVIDENCE, 0)
+
+        def STRING(self, i:int=None):
+            if i is None:
+                return self.getTokens(CVMLParser.STRING)
+            else:
+                return self.getToken(CVMLParser.STRING, i)
+
+        def USES(self):
+            return self.getToken(CVMLParser.USES, 0)
+
+        def getRuleIndex(self):
+            return CVMLParser.RULE_attr
+
+        def accept(self, visitor:ParseTreeVisitor):
+            if hasattr( visitor, "visitAttr" ):
+                return visitor.visitAttr(self)
+            else:
+                return visitor.visitChildren(self)
+
+
+
+
+    def attr(self):
+
+        localctx = CVMLParser.AttrContext(self, self._ctx, self.state)
+        self.enterRule(localctx, 12, self.RULE_attr)
+        self._la = 0 # Token type
+        try:
+            self.state = 86
+            self._errHandler.sync(self)
+            token = self._input.LA(1)
+            if token in [18, 19]:
+                self.enterOuterAlt(localctx, 1)
+                self.state = 63
+                localctx.status = self._input.LT(1)
+                _la = self._input.LA(1)
+                if not(_la==18 or _la==19):
+                    localctx.status = self._errHandler.recoverInline(self)
+                else:
+                    self._errHandler.reportMatch(self)
+                    self.consume()
+                pass
+            elif token in [20]:
+                self.enterOuterAlt(localctx, 2)
+                self.state = 64
+                self.match(CVMLParser.EVIDENCE)
+                self.state = 65
+                self.match(CVMLParser.T__4)
+                self.state = 66
+                self.match(CVMLParser.STRING)
+                self.state = 71
+                self._errHandler.sync(self)
+                _la = self._input.LA(1)
+                while _la==6:
+                    self.state = 67
+                    self.match(CVMLParser.T__5)
+                    self.state = 68
+                    self.match(CVMLParser.STRING)
+                    self.state = 73
+                    self._errHandler.sync(self)
+                    _la = self._input.LA(1)
+
+                self.state = 74
+                self.match(CVMLParser.T__6)
+                pass
+            elif token in [21]:
+                self.enterOuterAlt(localctx, 3)
+                self.state = 75
+                self.match(CVMLParser.USES)
+                self.state = 76
+                self.match(CVMLParser.T__4)
+                self.state = 77
+                self.match(CVMLParser.STRING)
+                self.state = 82
+                self._errHandler.sync(self)
+                _la = self._input.LA(1)
+                while _la==6:
+                    self.state = 78
+                    self.match(CVMLParser.T__5)
+                    self.state = 79
+                    self.match(CVMLParser.STRING)
+                    self.state = 84
+                    self._errHandler.sync(self)
+                    _la = self._input.LA(1)
+
+                self.state = 85
+                self.match(CVMLParser.T__6)
+                pass
+            else:
+                raise NoViableAltException(self)
+
+        except RecognitionException as re:
+            localctx.exception = re
+            self._errHandler.reportError(self, re)
+            self._errHandler.recover(self, re)
+        finally:
+            self.exitRule()
+        return localctx
+
+
+    class ValueContext(ParserRuleContext):
+        __slots__ = 'parser'
+
+        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+            super().__init__(parent, invokingState)
+            self.parser = parser
+
+
+        def getRuleIndex(self):
+            return CVMLParser.RULE_value
+
+     
+        def copyFrom(self, ctx:ParserRuleContext):
+            super().copyFrom(ctx)
+
+
+
+    class PresentValueContext(ValueContext):
+
+        def __init__(self, parser, ctx:ParserRuleContext): # actually a CVMLParser.ValueContext
+            super().__init__(parser)
+            self.copyFrom(ctx)
+
+        def PRESENT(self):
+            return self.getToken(CVMLParser.PRESENT, 0)
+
+        def accept(self, visitor:ParseTreeVisitor):
+            if hasattr( visitor, "visitPresentValue" ):
+                return visitor.visitPresentValue(self)
+            else:
+                return visitor.visitChildren(self)
+
+
+    class DateValueContext(ValueContext):
+
+        def __init__(self, parser, ctx:ParserRuleContext): # actually a CVMLParser.ValueContext
+            super().__init__(parser)
+            self.copyFrom(ctx)
+
+        def DATE(self):
+            return self.getToken(CVMLParser.DATE, 0)
+
+        def accept(self, visitor:ParseTreeVisitor):
+            if hasattr( visitor, "visitDateValue" ):
+                return visitor.visitDateValue(self)
+            else:
+                return visitor.visitChildren(self)
+
+
+    class ListValueContext(ValueContext):
+
+        def __init__(self, parser, ctx:ParserRuleContext): # actually a CVMLParser.ValueContext
+            super().__init__(parser)
+            self.copyFrom(ctx)
+
+        def STRING(self, i:int=None):
+            if i is None:
+                return self.getTokens(CVMLParser.STRING)
+            else:
+                return self.getToken(CVMLParser.STRING, i)
+
+        def accept(self, visitor:ParseTreeVisitor):
+            if hasattr( visitor, "visitListValue" ):
+                return visitor.visitListValue(self)
+            else:
+                return visitor.visitChildren(self)
+
+
+    class StringValueContext(ValueContext):
+
+        def __init__(self, parser, ctx:ParserRuleContext): # actually a CVMLParser.ValueContext
+            super().__init__(parser)
+            self.copyFrom(ctx)
+
+        def STRING(self):
+            return self.getToken(CVMLParser.STRING, 0)
+
+        def accept(self, visitor:ParseTreeVisitor):
+            if hasattr( visitor, "visitStringValue" ):
+                return visitor.visitStringValue(self)
+            else:
+                return visitor.visitChildren(self)
+
+
+
+    def value(self):
+
+        localctx = CVMLParser.ValueContext(self, self._ctx, self.state)
+        self.enterRule(localctx, 14, self.RULE_value)
+        self._la = 0 # Token type
+        try:
+            self.state = 103
+            self._errHandler.sync(self)
+            token = self._input.LA(1)
+            if token in [26]:
+                localctx = CVMLParser.StringValueContext(self, localctx)
+                self.enterOuterAlt(localctx, 1)
+                self.state = 88
+                self.match(CVMLParser.STRING)
+                pass
+            elif token in [24]:
+                localctx = CVMLParser.DateValueContext(self, localctx)
+                self.enterOuterAlt(localctx, 2)
+                self.state = 89
+                self.match(CVMLParser.DATE)
+                pass
+            elif token in [22]:
+                localctx = CVMLParser.PresentValueContext(self, localctx)
+                self.enterOuterAlt(localctx, 3)
+                self.state = 90
+                self.match(CVMLParser.PRESENT)
+                pass
+            elif token in [8]:
+                localctx = CVMLParser.ListValueContext(self, localctx)
+                self.enterOuterAlt(localctx, 4)
+                self.state = 91
+                self.match(CVMLParser.T__7)
+                self.state = 100
+                self._errHandler.sync(self)
+                _la = self._input.LA(1)
+                if _la==26:
+                    self.state = 92
+                    self.match(CVMLParser.STRING)
+                    self.state = 97
+                    self._errHandler.sync(self)
+                    _la = self._input.LA(1)
+                    while _la==6:
+                        self.state = 93
+                        self.match(CVMLParser.T__5)
+                        self.state = 94
+                        self.match(CVMLParser.STRING)
+                        self.state = 99
+                        self._errHandler.sync(self)
+                        _la = self._input.LA(1)
+
+
+
+                self.state = 102
+                self.match(CVMLParser.T__8)
+                pass
+            else:
+                raise NoViableAltException(self)
+
+        except RecognitionException as re:
+            localctx.exception = re
+            self._errHandler.reportError(self, re)
+            self._errHandler.recover(self, re)
+        finally:
+            self.exitRule()
+        return localctx
+
+
+
+
+
