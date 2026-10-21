@@ -113,7 +113,7 @@ The IR extends `CandidateProfile`, so the generator, ground truth and battery ke
   optional mirror-checked PDF attachment. `--max-pages` auto-fits to a readable floor and reports if content cannot fit.
 - `end: present` now stored as an explicit `current` flag (previously indistinguishable from "no end date").
 - Exit criterion met: both of the author's views build to 2 pages, pass structural inspection with no findings (the originals
-  had a symbol-font warning), and the DOCX exported through LibreOffice inspects clean. See [RENDERING.md](RENDERING.md).
+  had a symbol-font warning), and the software view's DOCX exported through LibreOffice inspects clean. See [RENDERING.md](RENDERING.md).
 - Findings fixed along the way: Word's default bullet uses the Symbol font (replaced with plain `•`); the reference ATS lacked
   a "Leadership" heading and merged that section into Projects (v0.3.1; lab results otherwise unchanged).
 - Open: visual templates, clickable links, phase E (does embedded JSON or DOCX vs PDF change extraction?), phase F.

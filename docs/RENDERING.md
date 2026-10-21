@@ -39,8 +39,8 @@ Every build runs the lab's structural inspection (three independent extractors) 
 ## DOCX
 Uses Word's real **Heading 1/2** and **List Bullet** styles, so structure-aware readers see headings and bullets as such.
 Word's default bullet uses the Symbol font, which PDF exports flag and extractors can return as garbage, so the bullet is
-replaced with a plain `•` in Arial. No tables, text boxes, headers, footers or images. Document properties carry title and
-author only.
+replaced with a plain `•` in Arial. No tables, text boxes, headers, footers or images. Document properties carry title, author and a
+generic subject ("Curriculum vitae"); keywords and comments are left empty.
 
 ## JSON
 - `*.json` (always a separate file): the full tailored profile with each claim's `status`, `evidence` and `tags`, plus

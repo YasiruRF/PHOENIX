@@ -60,6 +60,7 @@ education "Example University" { degree: "B.Sc. Computer Science"; start: 2015; 
 
 Field notes:
 - `experience.kind` is `"work"` (default), `"volunteer"` or `"leadership"`. Only two `work` entries are checked for overlap.
+- `end: present` is stored as an explicit flag, so "ongoing" and "no end date given" stay distinct in rendering.
 - `project.group` is a free-text sub-heading (for example `"Robotics & Embedded"`) that a renderer can use.
 - `view.sections` picks and orders CV sections from `summary, education, skills, experience, leadership, projects, awards`.
 - `view.order` lists item-name **prefixes** to show first, in that order; everything else keeps source order.
