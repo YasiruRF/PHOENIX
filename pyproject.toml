@@ -1,0 +1,25 @@
+[project]
+name = "phoenix-ats-research"
+version = "0.1.0"
+description = "ATS reverse engineering and document-level adversarial research toolkit"
+requires-python = ">=3.10"
+dependencies = [
+  "pymupdf>=1.24",
+  "pypdf>=5.0",
+  "pdfminer.six>=20231228",
+  "reportlab>=4.0",
+  "pydantic>=2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -36,3 +36,21 @@ See [docs/scope-and-ethics.md](docs/scope-and-ethics.md) — these boundaries ar
 
 Python · PyMuPDF / pypdf · ReportLab · Pydantic · SQLite · pandas / scikit-learn · FastAPI · Next.js · pytest.
 A modular monolith with a local database; no microservices for the prototype.
+
+## Quickstart
+
+```bash
+pip install -e ".[dev]"
+pytest -q
+
+python -m phoenix.check_cv path/to/your_cv.pdf --keywords "Python,Kubernetes,Terraform"
+```
+
+`check_cv` reports (a) whether the PDF's structure will parse reliably across independent
+extractors, with specific blockers/warnings (image-only pages, symbol fonts, form fields,
+reading-order disagreement), and (b) truthful keyword coverage against a job posting's terms,
+checked only against text actually present in your CV. It never injects, hides, or fabricates
+keywords — see [docs/scope-and-ethics.md](docs/scope-and-ethics.md).
+
+`phoenix.generator` can render one candidate profile as a single-column (recommended) or
+two-column (common failure mode) PDF from the same underlying claims, for differential testing.
