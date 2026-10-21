@@ -4,6 +4,8 @@
 """
 from __future__ import annotations
 
+import base64
+import binascii
 import hmac
 import threading
 import time
@@ -42,6 +44,11 @@ class SourceIn(BaseModel):
 class ViewIn(SourceIn):
     view: str = Field(max_length=100)
     job: JobIn | None = None
+
+
+class ImportIn(BaseModel):
+    filename: str = Field(default="upload", max_length=200)
+    data_base64: str
 
 
 class DraftIn(BaseModel):
@@ -100,11 +107,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 if not hmac.compare_digest(supplied.encode(), cfg.api_token.encode()):
                     return JSONResponse({"detail": "missing or invalid API token"}, status_code=401)
             length = int(request.headers.get("content-length") or 0)
-            if length > cfg.max_source_bytes * 2 + 4096:  # JSON envelope + escapes
-                return JSONResponse({"detail": f"request too large (limit about {cfg.max_source_kb} KB of CVML)"},
-                                    status_code=413)
+            limit = int(cfg.max_upload_bytes * 1.4) + 4096 if path == "/api/import" else cfg.max_source_bytes * 2 + 4096
+            if length > limit:  # JSON envelope + escapes (uploads travel as base64: about 4/3 of the file size)
+                what = f"{cfg.max_upload_mb} MB file" if path == "/api/import" else f"about {cfg.max_source_kb} KB of CVML"
+                return JSONResponse({"detail": f"request too large (limit {what})"}, status_code=413)
             if cfg.rate_limit_per_min and request.method == "POST":
-                cost = HEAVY_COST if path in ("/api/score", "/api/optimise", "/api/build", "/api/preview") else 1
+                cost = HEAVY_COST if path in ("/api/score", "/api/optimise", "/api/build", "/api/preview", "/api/import") else 1
                 key = request.client.host if request.client else "unknown"
                 now = time.monotonic()
                 with lock:
@@ -172,6 +180,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return services.draft(body.verb, body.slots)
 
     # ---- heavy endpoints (CPU): concurrency-capped
+    @app.post("/api/import")
+    def import_cv(body: ImportIn) -> dict:
+        if not cfg.enable_import:
+            raise HTTPException(403, "CV import is disabled on this server")
+        try:
+            data = base64.b64decode(body.data_base64, validate=True)
+        except (binascii.Error, ValueError):
+            raise HTTPException(422, "the file data is not valid base64") from None
+        if len(data) > cfg.max_upload_bytes:
+            raise HTTPException(413, f"the file is over the {cfg.max_upload_mb} MB limit")
+        return run_heavy(services.import_cv, data, body.filename)
+
     @app.post("/api/score")
     def score(body: ScoreIn) -> dict:
         sized(body)

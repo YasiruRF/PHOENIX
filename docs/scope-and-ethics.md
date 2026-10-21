@@ -40,3 +40,9 @@ Reproduced failures and evidence quality — not by whether a document "beats" a
   verbs that have no scope or evidence.
 - A hosted deployment must not store CVs, must not log their content, and should be protected by a token if the URL is public. The hosted app
   contains no adapter for any real hiring system and no path to external testing.
+
+## Import rules
+- Imported content is always `claimed`; import never marks anything verified and never invents text. Ambiguous guesses are flagged for the author.
+- Uploaded files are processed in memory (and a deleted-immediately temporary file for the PDF scan), never stored or logged, and are parsed only
+  within size, page and decompression limits. A public instance can disable import entirely.
+- The "before" score of an uploaded file is scored against what the importer understood; it is a comparison aid, not a grade, and says so.

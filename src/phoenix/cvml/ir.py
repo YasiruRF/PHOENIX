@@ -70,7 +70,7 @@ class Person(BaseModel):
 class Education(BaseModel):
     institution: str
     degree: str | None = None
-    start: PartialDate
+    start: PartialDate | None = None
     end: PartialDate | None = None
     current: bool = False  # `end: present` was written
     location: str | None = None
@@ -83,7 +83,7 @@ class Experience(BaseModel):
     role: str
     kind: Literal["work", "volunteer", "leadership"] = "work"
     tags: list[str] = []
-    start: PartialDate
+    start: PartialDate | None = None
     end: PartialDate | None = None
     current: bool = False  # `end: present` was written
     location: str | None = None

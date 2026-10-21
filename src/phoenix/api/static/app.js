@@ -3,8 +3,13 @@
 
 const $ = (id) => document.getElementById(id);
 const state = { config: null, views: [], token: sessionStorage.getItem("phoenix-token") || "", timer: null };
-const TABS = [["diagnostics", "Diagnostics"], ["preview", "Preview"], ["decisions", "Decisions"], ["job", "Job"],
-              ["score", "Score"], ["optimise", "Optimise"], ["build", "Build"], ["write", "Write"]];
+const STEPS = [["import", "1 Import", ["import"]], ["fix", "2 Fix", ["diagnostics", "write"]],
+               ["tailor", "3 Tailor", ["decisions", "preview", "job"]], ["test", "4 Test", ["score", "optimise"]],
+               ["build", "5 Build", ["build"]]];
+const TAB_LABELS = { import: "Import", diagnostics: "Diagnostics", write: "Write", decisions: "Decisions", preview: "Preview",
+                     job: "Job", score: "Score", optimise: "Optimise", build: "Build" };
+const TABS = STEPS.flatMap(([, , tabs]) => tabs.map((t) => [t, TAB_LABELS[t]]));
+const stepOf = (tab) => STEPS.find(([, , tabs]) => tabs.includes(tab))[0];
 
 function el(tag, props = {}, kids = []) {
   const n = document.createElement(tag);
@@ -47,9 +52,17 @@ function showError(into, err) {
 
 /* ------------------------------------------------------------ tabs */
 function selectTab(name) {
+  const step = stepOf(name);
   for (const [key] of TABS) {
     $("panel-" + key).hidden = key !== name;
-    const b = $("tab-" + key); b.setAttribute("aria-selected", key === name ? "true" : "false");
+    const b = $("tab-" + key);
+    b.setAttribute("aria-selected", key === name ? "true" : "false");
+    b.hidden = stepOf(key) !== step;                         // only the current step's tabs are shown
+  }
+  $("tabs").hidden = STEPS.find(([id]) => id === step)[2].length < 2;   // a single-tab step needs no tab strip
+  for (const [id] of STEPS) {
+    const s = $("step-" + id);
+    if (id === step) s.setAttribute("aria-current", "step"); else s.removeAttribute("aria-current");
   }
   if (name === "job" || name === "score" || name === "optimise") $("job-details").open = true;  // these tabs use the job
   if (name === "decisions" || name === "preview") tailorView();
@@ -212,6 +225,62 @@ async function runBuild() {
   } catch (e) { showError(note, e); }
 }
 
+/* ------------------------------------------------------------ import */
+function toBase64(buffer) {
+  const bytes = new Uint8Array(buffer); let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+const fmtScore = (v) => (v == null ? "n/a" : Number(v).toFixed(1));
+
+async function runImport() {
+  const file = $("cv-file").files[0], status = $("import-status");
+  if (!file) { status.textContent = "Choose a file first."; return; }
+  const limit = (state.config.max_upload_mb || 5) * 1024 * 1024;
+  if (file.size > limit) { status.textContent = `That file is over the ${state.config.max_upload_mb} MB limit.`; return; }
+  status.textContent = "Reading and scoring…"; $("import-out").hidden = true;
+  try {
+    const r = await api("/api/import", { filename: file.name, data_base64: toBase64(await file.arrayBuffer()) });
+    state.imported = r; renderImport(r);
+    status.textContent = r.ok ? "Done." : "Imported with errors; see the diagnostics after loading it.";
+  } catch (e) { status.textContent = e.message; if (e.status === 401) $("auth").hidden = false; }
+}
+
+function card(title, value, sub) {
+  return el("div", { class: "card" }, [el("span", { class: "muted", text: title }), el("b", { text: value }), el("span", { class: "muted", text: sub })]);
+}
+
+function renderImport(r) {
+  $("import-out").hidden = false;
+  const before = r.scan && r.scan.readability, after = r.rebuilt;
+  clear($("import-compare")).append(el("div", { class: "compare" }, [
+    card("Your file", fmtScore(before && before.score), before ? `readability (${before.band})` : "not scored"),
+    el("span", { class: "arrow", text: "→" }),
+    card("Rebuilt from CVML", fmtScore(after && after.readability),
+         after ? `readability (${after.band}), ${after.pages} page(s)` : "not scored")]),
+    el("p", { class: "muted", text: (r.scan && r.scan.caveat) || "" }));
+  const s = r.stats || {};
+  clear($("import-found")).append(el("p", { text: r.ok
+    ? `${s.claims} claims · ${s.experience} experience · ${s.projects} projects · ${s.awards} awards · ${s.education} education · ${s.skill_groups} skill groups. ` +
+      `${Math.round((r.coverage.ratio || 0) * 100)}% of the text was placed.` + (r.coverage.words_not_placed.length ? ` Not placed: ${r.coverage.words_not_placed.slice(0, 12).join(", ")}.` : "")
+    : "The imported CVML has errors; load it to see them." }));
+  const rv = clear($("import-review"));
+  for (const n of r.notes) rv.append(el("li", { text: n.message }));
+  for (const t of r.review) rv.append(el("li", { text: "Check: " + t }));
+  if (!rv.children.length) rv.append(el("li", { class: "muted", text: "Nothing flagged." }));
+  const is = clear($("import-issues"));
+  for (const t of (r.scan && r.scan.issues) || []) is.append(el("li", { text: t }));
+  if (!is.children.length) is.append(el("li", { class: "muted", text: "No problems found in the original file." }));
+}
+
+function useImport() {
+  const r = state.imported; if (!r) return;
+  const ta = $("source");
+  if (ta.value.trim() && ta.value !== r.cvml && !window.confirm("Replace what is in the editor with the imported CVML?")) return;
+  ta.value = r.cvml; runCheck(); selectTab("diagnostics");
+  setStatus("imported: review the CVML, then continue to Tailor");
+}
+
 /* ------------------------------------------------------------ writer */
 async function runDraft() {
   const out = clear($("draft-out"));
@@ -270,12 +339,18 @@ function fillChecks(id, items, defaults) {
 async function init() {
   const tabs = $("tabs");
   for (const [key, label] of TABS) tabs.append(el("button", { type: "button", id: "tab-" + key, role: "tab", text: label, onclick: () => selectTab(key) }));
-  selectTab("diagnostics");
+  for (const [id, label, ts] of STEPS) $("steps").append(el("button", { type: "button", id: "step-" + id, text: label, onclick: () => selectTab(ts[0]) }));
+  selectTab("import");
   try {
     state.config = await api("/api/config");
   } catch (e) { setStatus("cannot reach the server"); return; }
   const c = state.config;
   $("auth").hidden = !c.auth_required;
+  if (c.import_enabled === false) {                     // the server has switched file import off: start at Fix instead
+    $("step-import").hidden = true; $("tab-import").hidden = true;
+    clear($("panel-import")).append(el("p", { class: "muted", text: "CV import is disabled on this server. Paste or write CVML, or load the example." }));
+    selectTab("diagnostics");
+  }
   $("token").value = state.token;
   $("token").addEventListener("change", () => { state.token = $("token").value; sessionStorage.setItem("phoenix-token", state.token); runCheck(); });
   fillSelect("style", c.styles); fillSelect("headings", c.headings); fillSelect("w-verb", c.verbs);
@@ -283,6 +358,9 @@ async function init() {
   $("source").addEventListener("input", scheduleCheck);
   $("btn-example").addEventListener("click", async () => { try { $("source").value = await (await api("/api/example", undefined, true)).text(); runCheck(); } catch (e) { setStatus(e.message); } });
   $("btn-clear").addEventListener("click", () => { $("source").value = ""; runCheck(); });
+  $("btn-import").addEventListener("click", runImport);
+  $("btn-use-import").addEventListener("click", useImport);
+  $("btn-example-2").addEventListener("click", async () => { try { $("source").value = await (await api("/api/example", undefined, true)).text(); runCheck(); selectTab("diagnostics"); } catch (e) { setStatus(e.message); } });
   $("btn-pdf").addEventListener("click", refreshPdf);
   $("btn-job").addEventListener("click", jobReport);
   $("btn-score").addEventListener("click", runScore);

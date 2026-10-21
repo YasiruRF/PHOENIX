@@ -11,6 +11,15 @@ cvml --help
 ```
 Requires Python 3.10+ (developed and tested on 3.13). Java is **not** needed unless you change the grammar.
 
+## 1b. Or start from the CV you already have
+```bash
+cvml import my_cv.pdf --out private/me.cvml
+```
+(PDF, Word, text or Markdown.) It writes editable CVML, then reports how much text it placed, what to double-check, what machines make of
+your original file, and a **before/after readability score**. Everything imported is marked `claimed`; nothing is verified. Open the file,
+fix anything marked `REVIEW`, then continue with step 3 below. In the web UI this is the **Import** step. Details and honest limits:
+[IMPORT.md](IMPORT.md).
+
 ## 2. Write a CVML file
 Create `private/me.cvml` (`private/` is gitignored, so personal data stays out of the repo):
 
@@ -114,7 +123,8 @@ diagnostic about *your file's parseability*, not a prediction of any real system
 pip install ".[api]"
 uvicorn phoenix.api.app:app --port 8000
 ```
-Open http://localhost:8000/, click **Load example**, and use the tabs: Diagnostics (live as you type), Preview, Decisions, Job, Score,
+Open http://localhost:8000/. The page is a five-step flow: **1 Import** (upload your CV), **2 Fix** (diagnostics and the sentence builder),
+**3 Tailor** (decisions, preview, job coverage), **4 Test** (score, optimise), **5 Build** (download). No file yet? Click **Load example**. The tabs are: Diagnostics (live as you type), Preview, Decisions, Job, Score,
 Optimise, Build (downloads a ZIP) and Write (the sentence builder; its **Insert** button works when your cursor is inside a block).
 It runs entirely on your machine. To host it for others, see [DEPLOYMENT.md](DEPLOYMENT.md).
 

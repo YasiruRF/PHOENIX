@@ -115,17 +115,18 @@ def tailor(profile: Profile, view_name: str) -> Tailored:
 
 def verify_tailoring(source: Profile, result: Profile) -> None:
     """Raise if the result contains any claim, item or status that the source does not."""
-    index = {(type(i).__name__, i.model_dump_json(exclude={"claims", "line"})): i
-             for grp in (source.experience, source.projects, source.awards) for i in grp}
+    index: dict[tuple[str, str], list] = {}
+    for grp in (source.experience, source.projects, source.awards):
+        for i in grp:   # items may legitimately share every non-claim field, so keep all candidates per key
+            index.setdefault((type(i).__name__, i.model_dump_json(exclude={"claims", "line"})), []).append(i)
     for grp in (result.experience, result.projects, result.awards):
         for item in grp:
             key = (type(item).__name__, item.model_dump_json(exclude={"claims", "line"}))
             if key not in index:
                 raise RuntimeError(f"tailoring produced an item not in the source: {key[1][:80]}")
-            src_claims = {c.text: c for c in index[key].claims}
             for c in item.claims:
-                s = src_claims.get(c.text)
-                if s is None or s.status != c.status or s.evidence != c.evidence:
+                if not any(s.text == c.text and s.status == c.status and s.evidence == c.evidence
+                           for cand in index[key] for s in cand.claims):
                     raise RuntimeError(f"tailoring altered or invented a claim: {c.text[:80]!r}")
     src_groups = {g.category: g for g in source.skills}
     for g in result.skills:

@@ -13,6 +13,11 @@ services:
         generateValue: true
       - key: PHOENIX_MAX_SOURCE_KB
         value: "200"
+      - key: PHOENIX_MAX_UPLOAD_MB
+        value: "5"
+      # Import parses untrusted PDF/Word files. Set to "0" on a public instance if you do not need it.
+      - key: PHOENIX_ENABLE_IMPORT
+        value: "1"
       - key: PHOENIX_MAX_CONCURRENT
         value: "2"
       - key: PHOENIX_RATE_LIMIT_PER_MIN

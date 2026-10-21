@@ -51,6 +51,17 @@ def server():
     t.join(5)
 
 
+STEP_OF = {"import": "import", "diagnostics": "fix", "write": "fix", "decisions": "tailor", "preview": "tailor", "job": "tailor",
+           "score": "test", "optimise": "test", "build": "build"}
+
+
+def go(pg, tab: str) -> None:
+    """Move to a tab the way a user does: pick its step, then the tab."""
+    pg.click(f"#step-{STEP_OF[tab]}")
+    if tab not in ("import", "build"):               # those steps have a single tab and no tab strip
+        pg.click(f"#tab-{tab}")
+
+
 def test_full_user_journey(server: str) -> None:
     problems: list[str] = []
     with sync_playwright() as p:
@@ -67,29 +78,29 @@ def test_full_user_journey(server: str) -> None:
         expect(pg.locator("#diag-summary")).to_contain_text("7 claims")
         assert pg.eval_on_selector_all("#view option", "els => els.map(e => e.value)") == ["backend", "platform"]
 
-        pg.click("#tab-decisions")
+        go(pg, "decisions")
         expect(pg.locator("#decision-list li").first).to_be_visible()
 
-        pg.click("#tab-preview")
+        go(pg, "preview")
         pg.click("#btn-pdf")
         expect(pg.locator("#pdf-note")).to_contain_text("structural check clean")
         assert pg.locator("#pdf-pages img").count() == 1
         expect(pg.locator("#doc-preview")).to_contain_text("Jordan Avery")
 
-        pg.click("#tab-job")
+        go(pg, "job")
         pg.fill("#job-required", "Kubernetes, Terraform")
         pg.click("#btn-job")
         expect(pg.locator("#job-out")).to_contain_text("Available but hidden")
 
-        pg.click("#tab-score")
+        go(pg, "score")
         pg.click("#btn-score")
         expect(pg.locator("#score-out")).to_contain_text("READABILITY")
 
-        pg.click("#tab-optimise")
+        go(pg, "optimise")
         pg.click("#btn-optimise")
         expect(pg.locator("#opt-out table")).to_be_visible()
 
-        pg.click("#tab-write")
+        go(pg, "write")
         pg.select_option("#w-verb", "build")
         pg.fill("#w-what", "a service")
         pg.fill("#w-using", "Go")
@@ -101,11 +112,11 @@ def test_full_user_journey(server: str) -> None:
         pg.eval_on_selector("#source", "ta => { const i = ta.value.indexOf('claim \"Built REST'); ta.focus(); ta.setSelectionRange(i, i) }")
         pg.click("#draft-out button >> text=Insert")
         expect(pg.locator("#draft-note")).to_contain_text("Inserted")
-        pg.click("#tab-diagnostics")
+        go(pg, "diagnostics")
         expect(pg.locator("#diag-list")).to_contain_text("structured claim")
         expect(pg.locator("#status")).to_have_text("valid")
 
-        pg.click("#tab-build")
+        go(pg, "build")
         with pg.expect_download() as dl:
             pg.click("#btn-build")
         assert dl.value.suggested_filename == "cv-backend.zip"
@@ -143,3 +154,53 @@ def test_token_prompt_when_auth_is_required() -> None:
     finally:
         srv.should_exit = True
         t.join(5)
+
+
+def test_upload_an_existing_cv_fix_it_and_test_it(server: str) -> None:
+    """The whole product flow from a file: import -> review -> tailor -> test -> build."""
+    from tests.test_importer import template_cv
+    problems: list[str] = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=CHROMIUM, args=["--no-sandbox"])
+        pg = browser.new_page(viewport={"width": 1300, "height": 900})
+        pg.on("console", lambda m: problems.append(f"{m.type}: {m.text}") if m.type in ("error", "warning") else None)
+        pg.on("pageerror", lambda e: problems.append(f"pageerror: {e}"))
+        pg.goto(server)
+        expect(pg.locator("#status")).to_contain_text("ready")
+        expect(pg.locator("#panel-import")).to_be_visible()                       # the flow starts at Import
+        expect(pg.locator("#step-import")).to_have_attribute("aria-current", "step")
+
+        pg.set_input_files("#cv-file", {"name": "ada.pdf", "mimeType": "application/pdf", "buffer": template_cv()})
+        pg.click("#btn-import")
+        expect(pg.locator("#import-out")).to_be_visible()
+        expect(pg.locator("#import-compare")).to_contain_text("Your file")
+        expect(pg.locator("#import-compare")).to_contain_text("Rebuilt from CVML")
+        expect(pg.locator("#import-found")).to_contain_text("4 claims")
+        expect(pg.locator("#import-found")).to_contain_text("of the text was placed")
+
+        pg.click("#btn-use-import")
+        expect(pg.locator("#status")).to_have_text("valid")
+        body = pg.input_value("#source").split("cvml 0.3;", 1)[1]                  # after the explanatory header comment
+        assert "Ada Lovelace" in body and "verified" not in body and "evidence(" not in body
+        expect(pg.locator("#panel-diagnostics")).to_be_visible()                  # moved on to Fix automatically
+
+        go(pg, "decisions")
+        expect(pg.locator("#decision-list li").first).to_be_visible()
+        go(pg, "preview")
+        pg.click("#btn-pdf")
+        expect(pg.locator("#pdf-note")).to_contain_text("Up to date")
+        go(pg, "score")
+        pg.click("#btn-score")
+        expect(pg.locator("#score-out")).to_contain_text("READABILITY")
+        go(pg, "build")
+        with pg.expect_download() as dl:
+            pg.click("#btn-build")
+        assert dl.value.suggested_filename == "cv-main.zip"
+
+        # a file the importer must refuse shows a clear message instead of failing silently
+        pg.click("#step-import")
+        pg.set_input_files("#cv-file", {"name": "bad.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.7 garbage"})
+        pg.click("#btn-import")
+        expect(pg.locator("#import-status")).to_contain_text("damaged")
+        browser.close()
+    assert [x for x in problems if "422" not in x] == [], problems       # the refused upload logs one expected 422

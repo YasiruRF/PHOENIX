@@ -22,12 +22,12 @@ def to_candidate_profile(p: Profile) -> CandidateProfile:
         summary=p.person.summary or "",
         skills=skills,
         experience=[
-            Experience(title=e.role, company=e.organisation, start=str(e.start),
+            Experience(title=e.role, company=e.organisation, start=str(e.start) if e.start else "",
                        end=str(e.end) if e.end else "Present", bullets=[c.text for c in e.claims])
             for e in p.experience
         ],
         education=[
-            Education(degree=e.degree or "", school=e.institution, year=str((e.end or e.start).year))
+            Education(degree=e.degree or "", school=e.institution, year=str((e.end or e.start).year) if (e.end or e.start) else "")
             for e in p.education
         ],
     )

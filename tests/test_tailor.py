@@ -222,3 +222,14 @@ def test_job_report_also_finds_omitted_skill_groups() -> None:
     rep = job_report(s, tailor(s, "backend"), JobSpec("x", required=["Kubernetes"]))
     assert any(x.item.startswith("skills 'Infrastructure'") and "Kubernetes" in x.keywords for x in rep.available)
     assert rep.absent == []
+
+
+def test_verifier_accepts_distinct_items_that_share_every_non_claim_field() -> None:
+    """Two projects with identical fields but different claims must not be mistaken for tampering."""
+    src = HEAD + 'view "v" { tags: []; }\nproject "Same" { claim "first"; }\nproject "Same" { claim "second"; }'
+    profile, diags = load(src)
+    verify_tailoring(profile, tailor(profile, "v").profile)
+    t = tailor(profile, "v").profile
+    t.projects[0] = t.projects[0].model_copy(update={"claims": [t.projects[0].claims[0].model_copy(update={"text": "invented"})]})
+    with pytest.raises(RuntimeError, match="altered or invented"):
+        verify_tailoring(profile, t)

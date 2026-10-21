@@ -150,3 +150,15 @@ The IR extends `CandidateProfile`, so the generator, ground truth and battery ke
   in a collapsed section; "Insert" could corrupt the source when the cursor was outside a block; the hidden attribute was overridden by CSS; Chrome's
   built-in PDF viewer violated the CSP (replaced with server-rendered images); dev extras lacked the HTTP client Starlette's test client needs.
 - Open: real-ATS testing (needs written permission); Word's own DOCX export; a CI workflow; LibreOffice is absent from the hosted image.
+
+### Phase H: import an existing CV, done
+- `phoenix.importer` + `cvml import` + `POST /api/import` + a guided five-step UI (Import, Fix, Tailor, Test, Build): the flow from an uploaded CV to a tailored, tested one that the
+  UI originally lacked (it started from CVML text only).
+- Validation ([IMPORT.md](IMPORT.md)): 243/245 field checks against a hand transcription of the author's two real CVs; exact content round trip for 36 style/heading/format
+  combinations; two-column, em-dash, pipe, numeric-date and Word-style layouts; 150 fuzz inputs; hostile files refused. Tuned on two CVs of one template family: treat as a
+  checked first draft.
+- Language change: `start` is optional for experience and education (real CVs have undated entries), with lint W013.
+- Bugs found and fixed while building it: verifier collision on items with identical fields; italic stack lines read as group labels; "…Project" award titles read as headings;
+  continuation rule tested the wrong line; hyphenated ALL-CAPS names; two-column text discarded; phone parentheses; reversed date ranges.
+- Security: content-based type detection, size/page/decompression limits, no passwords, in-memory processing, `PHOENIX_ENABLE_IMPORT` switch for public instances.
+- Open: OCR for scanned PDFs; non-English headings; tables and text boxes; plain-text sub-headings; learning from corrections.

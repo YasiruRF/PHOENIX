@@ -2,7 +2,10 @@
 
 **Build CVs from one evidence-backed source, tailor them per audience, and test how automated parsers actually read them.**
 
-PHOENIX has two halves that share one codebase:
+PHOENIX is one guided flow, **Import → Fix → Tailor → Test → Build**, in a web UI and on the command line: upload the CV you already
+have, get editable CVML plus a before/after readability score, tailor it per audience, test it, and download the result.
+
+Under the hood it has two halves that share one codebase:
 
 | Half | What it is | Who it's for |
 |---|---|---|
@@ -27,6 +30,7 @@ CVML output is checked by the lab, so a CV can be built and then tested for what
 | Output (phase D + format engine) | Done: `cvml build` to PDF, DOCX, HTML, Markdown, text, JSON and JSON Resume; four styles; optional mirror-checked embedding. |
 | Lab ↔ CVML experiments (phase E) | Done: 42 measurements across 7 representations, reproducible, 42 frozen cases. See [docs/RESULTS_PHASE_E.md](docs/RESULTS_PHASE_E.md). |
 | Scoring and optimiser | Done: readability + match score card; iterative presentation search and content suggestions. |
+| Import an existing CV (phase H) | Done: PDF, DOCX, text and Markdown → editable CVML with review markers, a text-placed check, a scan of the original, and a before/after score. Heuristic; validated on two real CVs plus generated layouts, see [docs/IMPORT.md](docs/IMPORT.md). |
 | Deterministic writer (phase G) | Done: slot-based claims (`claim build(what: ..., result: ...)`), verb lexicon, writing lints, `cvml draft`. |
 | HTTP API + web UI (phase F) | Done: stateless FastAPI service with a framework-free single-page UI, token auth, rate and size limits. |
 | Hosting | `Dockerfile` and a Render `render.yaml` are provided. The image build and a real Render deploy have **not** been run from this repository's environment; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). |
@@ -37,7 +41,10 @@ Details and exit criteria: [docs/plan.md](docs/plan.md).
 
 ```bash
 pip install -e ".[dev]"
-python -m pytest -q                                   # 230+ tests
+python -m pytest -q                                   # 310+ tests
+
+# Import an existing CV: CVML + scan + before/after score
+cvml import my_cv.pdf --out me.cvml
 
 # CVML: validate, list audiences, tailor
 cvml check  examples/cvml/jordan_views.cvml
@@ -76,7 +83,8 @@ New here? Start with [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
 
 | Doc | Read it to… |
 |---|---|
-| [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) | write your first CVML file and tailor it |
+| [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) | go from an existing CV (or a blank file) to a tailored, tested CV |
+| [docs/IMPORT.md](docs/IMPORT.md) | how import works, how well, and its limits |
 | [docs/WRITING.md](docs/WRITING.md) | the deterministic writer: slots, verbs, lints |
 | [docs/API.md](docs/API.md) | the HTTP API, limits, security properties |
 | [docs/cvml.md](docs/cvml.md) | look up the language: blocks, fields, diagnostics, CLI |

@@ -157,3 +157,14 @@ Readability is computed from the document alone; match needs a job and is bounde
 - `compose.py` + `lint.py` sit inside the language layer: a structured claim becomes ordinary claim text during semantic analysis, so
   tailoring, rendering and scoring need no knowledge of it. Its slots are kept on the claim for traceability.
 - The API holds no state and no document content outlives a request. The UI is a thin client; every capability exists in the CLI too.
+
+## Import
+
+```
+ upload (PDF | DOCX | txt | md) ─► extract.py: type by content, limits ─► Rows (position, bold, italic, size, right-aligned parts, columns)
+        ─► parse.py: sections, entries, dates, role/org ─► ImportedCV ─► emit.py ─► CVML text (claimed only, REVIEW comments)
+                                                                               │
+              load() validates ◄──────────────────────────────────────────────┘
+              scan: inspect + 3 extractors + reference ATS on the ORIGINAL; rebuilt: tailor("main") -> PDF -> score card
+```
+`importer/__init__.py` orchestrates and reports; nothing in the language layer knows about import. See [IMPORT.md](IMPORT.md).

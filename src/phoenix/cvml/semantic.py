@@ -7,6 +7,7 @@ Rules (codes are stable; tests assert on them):
   E072       duplicate field               E080  claims not allowed in this block
   E010       start after end               E011  impossible month
   W012       overlapping periods of two `work` experiences
+  W013       experience or education entry with no start date
   E020       duplicate claim text that could appear together in one view
   E031       `verified` claim without evidence
   W032       quantified (numeric) claim without evidence
@@ -36,9 +37,9 @@ SPEC: dict[str, dict[str, tuple[str, bool]]] = {
     "person": {"name": ("string", True), "email": ("string", True), "phone": ("string", False),
                "location": ("string", False), "headline": ("string", False), "summary": ("string", False),
                "links": ("list", False)},
-    "education": {"degree": ("string", False), "start": ("date", True), "end": ("enddate", False),
+    "education": {"degree": ("string", False), "start": ("date", False), "end": ("enddate", False),
                   "location": ("string", False), "notes": ("string", False)},
-    "experience": {"role": ("string", True), "start": ("date", True), "end": ("enddate", False),
+    "experience": {"role": ("string", True), "start": ("date", False), "end": ("enddate", False),
                    "location": ("string", False), "stack": ("list", False), "kind": ("string", False),
                    "tags": ("list", False)},
     "project": {"role": ("string", False), "start": ("date", False), "end": ("enddate", False),
@@ -210,11 +211,11 @@ def analyse(doc: RawDocument, lint: bool = True) -> tuple[Profile | None, list[D
             person = Person(name=_s(f, "name"), email=_s(f, "email"), phone=_s(f, "phone"),
                             location=_s(f, "location"), headline=_s(f, "headline"), summary=_s(f, "summary"),
                             links=f["links"].data if "links" in f else [])
-        elif b.kind == "education" and b.title and "start" in f:
+        elif b.kind == "education" and b.title:
             end = _d(f, "end"); _order(_d(f, "start"), end, b, ctx)
             education.append(Education(institution=b.title, degree=_s(f, "degree"), start=_d(f, "start"),
                                        end=end, current=_cur(f), location=_s(f, "location"), notes=_s(f, "notes"), line=b.line))
-        elif b.kind == "experience" and b.title and {"role", "start"} <= f.keys():
+        elif b.kind == "experience" and b.title and "role" in f:
             end = _d(f, "end"); _order(_d(f, "start"), end, b, ctx)
             experience.append(Experience(organisation=b.title, role=_s(f, "role"), start=_d(f, "start"), end=end,
                                          current=_cur(f), location=_s(f, "location"), stack=_list(f, "stack"),
@@ -258,7 +259,7 @@ def analyse(doc: RawDocument, lint: bool = True) -> tuple[Profile | None, list[D
                 if u.lower() not in declared:
                     ctx.err("E040", f"claim uses skill {u!r} which is not declared in any `skills` block", c.line, 1)
 
-    dated = sorted((e for e in experience if e.kind == "work"), key=lambda e: e.start.start_of())
+    dated = sorted((e for e in experience if e.kind == "work" and e.start), key=lambda e: e.start.start_of())
     for i, a in enumerate(dated):
         a_end = a.end.end_of() if a.end and not a.current else FAR_FUTURE
         for b in dated[i + 1:]:

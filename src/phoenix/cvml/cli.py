@@ -7,6 +7,7 @@
     cvml tailor file.cvml --view NAME [--job job.json] [--explain] [--json]
     cvml build  file.cvml --view NAME [--out DIR] [--formats ...] [--style S] [--headings H] [--max-pages N] [--embed-json]
     cvml formats                  list output formats, styles and heading sets
+    cvml import cv.pdf [--out me.cvml] [--force]   turn an existing CV (PDF/DOCX/text/Markdown) into CVML, scan it, compare
     cvml compose file.cvml        show the sentence each structured claim produces, plus writing lints
     cvml draft --verb build --what "..." [--using a,b] [--scale ..] [--result ..] [-i]   build one claim line
     cvml score    file.cvml --view NAME [--job job.json] [--representations pdf,docx,...] [--normalise] [--json]
@@ -88,6 +89,53 @@ def _build(profile, args) -> int:
             if any(f.severity == "blocker" for f in report.findings):
                 status = 1
     return status
+
+
+def _import(args) -> int:
+    from phoenix.importer import ImportError_, import_document
+
+    src = Path(args.path)
+    try:
+        data = src.read_bytes()
+    except OSError as e:
+        print(f"error: cannot read {src}: {e.strerror}", file=sys.stderr)
+        return 2
+    try:
+        r = import_document(data, src.name, rebuild=not args.no_rebuild)
+    except ImportError_ as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    out = Path(args.out) if args.out else Path(src.stem + ".cvml")
+    if out.exists() and not args.force:
+        print(f"error: {out} already exists (use --force to overwrite, or --out to choose another file)", file=sys.stderr)
+        return 1
+    out.write_text(r.cvml, encoding="utf-8")
+    s = r.stats
+    print(f"read {src.name} ({r.kind}, {r.pages} page(s))")
+    if r.ok:
+        print(f"found {s['claims']} claims, {s['experience']} experience, {s['projects']} projects, {s['awards']} awards, "
+              f"{s['education']} education, {s['skill_groups']} skill groups")
+        print(f"text placed in the CVML: {r.coverage['ratio']:.0%}"
+              + (f"  (not placed: {', '.join(r.coverage['words_not_placed'][:12])})" if r.coverage["words_not_placed"] else ""))
+    else:
+        for d in r.diagnostics:
+            if d["severity"] == "error":
+                print(f"error {d['code']} line {d['line']}: {d['message']}", file=sys.stderr)
+    for n in r.notes:
+        print(f"  [{n['level']}] {n['message']}")
+    for item in r.review:
+        print(f"  [review] {item}")
+    if r.scan.get("issues"):
+        print("what machines make of your original file:")
+        for i in r.scan["issues"]:
+            print(f"  - {i}")
+    before = (r.scan.get("readability") or {}).get("score")
+    after = (r.rebuilt or {}).get("readability")
+    if before is not None and after is not None:
+        print(f"readability: before (your file) {before:.1f}  ->  after (rebuilt from CVML) {after:.1f}")
+        print(f"  ({r.scan['caveat']})")
+    print(f"wrote {out}. All claims are `claimed`; review the CVML, then: cvml check {out}")
+    return 0 if r.ok else 1
 
 
 def _compose(profile) -> int:
@@ -277,6 +325,11 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("views").add_argument("path")
     sub.add_parser("formats")
     sub.add_parser("compose").add_argument("path")
+    im = sub.add_parser("import")
+    im.add_argument("path", help="a CV file: PDF, DOCX, TXT or Markdown")
+    im.add_argument("--out", help="where to write the CVML (default: <name>.cvml in the current directory)")
+    im.add_argument("--force", action="store_true", help="overwrite an existing output file")
+    im.add_argument("--no-rebuild", action="store_true", help="skip the rebuilt-CV score")
     dr = sub.add_parser("draft")
     dr.add_argument("--verb", help="a lexicon verb, e.g. build, led, reduce (see `cvml draft --list-verbs`)")
     for slot in ("what", "using", "for", "with", "scale", "result", "tail"):
@@ -332,6 +385,8 @@ def main(argv: list[str] | None = None) -> int:
         return _formats()
     if args.cmd == "draft":
         return _draft(args)
+    if args.cmd == "import":
+        return _import(args)
 
     profile, diags = load(Path(args.path).read_text(encoding="utf-8"))
     for d in diags:

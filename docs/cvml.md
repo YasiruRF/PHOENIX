@@ -52,8 +52,8 @@ education "Example University" { degree: "B.Sc. Computer Science"; start: 2015; 
 | Block | Title | Required | Optional | Claims? |
 |---|---|---|---|---|
 | `person` | – | `name`, `email` | `phone`, `location`, `headline`, `summary`, `links` | no |
-| `education` | institution | `start` | `degree`, `end`, `location`, `notes` | no |
-| `experience` | organisation | `role`, `start` | `end`, `location`, `stack`, `kind`, `tags` | yes |
+| `education` | institution | – | `degree`, `start`, `end`, `location`, `notes` | no |
+| `experience` | organisation | `role` | `start`, `end`, `location`, `stack`, `kind`, `tags` | yes |
 | `project` | name | – | `role`, `start`, `end`, `link`, `stack`, `team`, `group`, `tags` | yes |
 | `skills` | category | `items` | `tags` | no |
 | `award` | title | – | `issuer`, `date`, `end`, `detail`, `tags` | yes |
@@ -98,6 +98,7 @@ See [TAILORING.md](TAILORING.md).
 | E090 | error | duplicate view name |
 | E092 | error | unknown section name in a view |
 | W012 | warning | two `work` experiences overlap and can appear together |
+| W013 | warning | experience or education entry with no start date |
 | W032 | warning | numeric claim without evidence |
 | W093 | warning | a view tag matches no tagged content |
 | W094 | warning | tagged content no view can show |

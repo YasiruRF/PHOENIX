@@ -16,6 +16,7 @@ src/phoenix/
                    JSON Resume / embed back ends
   cvml/optimise.py iterative presentation search and content-selection suggestions
   cvml/compose.py  deterministic writer: verb lexicon, slot templates; cvml/lint.py writing lints
+  importer/        existing CV -> CVML: extract (rows), parse (heuristics), emit (CVML), scan + before/after
   api/             FastAPI app, services (pure functions), settings, static UI (index.html, app.js, style.css)
   scoring/         representations (build + extract) and the score card
   generator/       synthetic profile, VariantSpec, deterministic PDF renderer
@@ -63,6 +64,16 @@ Review the generated report before committing the regenerated repro cases.
 - **Representation for the lab:** add it to `REPRESENTATIONS` and implement build + extract in `scoring/representations.py`, then
   re-run `python -m phoenix.experiments.representations` and review `docs/RESULTS_PHASE_E.md` before committing the regenerated cases.
 
+## Working on the importer
+Import quality is the part most likely to be wrong on someone else's CV, so changes are judged by evidence, not by eyeballing:
+1. Reproduce the problem as a **synthetic** fixture (the `pdf([...])` helper in `tests/test_importer.py` draws text at coordinates; `template_cv()`
+   mimics a designed CV). Never commit anyone's real CV.
+2. If you have real CVs, compare the import against a hand transcription *field by field* and look at the **failures only** (a summary count once
+   hid a regression here). Keep that data in `private/`.
+3. Check the round-trip across `STYLES × HEADING_SETS × {pdf, docx, md}` still matches exactly, and the fuzz test still passes.
+4. Heuristics interact. Every rule added so far had a counter-example from another layout (for example italic lines are group labels *between*
+   entries but tech stacks *under* a title). Add the counter-example as a test when you add a rule.
+
 ## Working on the API and UI
 ```bash
 pip install -e ".[dev]"            # includes fastapi, uvicorn, httpx and httpx2 for the tests
@@ -91,6 +102,7 @@ uvicorn phoenix.api.app:app --reload --port 8000
 |---|---|
 | `tests/test_cvml.py` | parser, semantic rules, bridge, CLI |
 | `tests/test_tailor.py` | selection, guarantees, tamper detection, job report, view rules |
+| `tests/test_importer.py` | importer: a template-like PDF, round trips across styles/formats, hand-written layouts, dates, hostile files, fuzzing, CLI |
 | `tests/test_api.py` | every endpoint, auth, limits, headers, cleanup, concurrency cap, CORS |
 | `tests/test_ui_e2e.py` | the real UI in headless Chromium with the production CSP (skips without Playwright/Chromium) |
 | `tests/test_deploy_files.py` | `render.yaml`, `Dockerfile`, `.dockerignore` and package data match the code |

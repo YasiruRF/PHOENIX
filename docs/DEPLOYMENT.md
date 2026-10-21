@@ -56,6 +56,7 @@ The service is a single Docker web service: no database, disk, worker or cron jo
 | Variable | Suggested | Why |
 |---|---|---|
 | `PHOENIX_API_TOKEN` | keep the generated value | a public URL accepting CVs should not be open to everyone |
+| `PHOENIX_ENABLE_IMPORT` | `1`, or `0` on a public instance that does not need it | import parses untrusted PDF/Word files, the riskiest surface; see [IMPORT.md](IMPORT.md#privacy-and-security) |
 | `PHOENIX_MAX_CONCURRENT` | 1–2 on small plans | PDF rendering, scoring and optimise are CPU-heavy; extras get a polite 503 instead of exhausting memory |
 | `PHOENIX_OPT_MAX_BUDGET` | 12–24 | bounds the work one optimise request can ask for |
 | `PHOENIX_RATE_LIMIT_PER_MIN` | 60–120 | per client address; heavy calls cost 5 |

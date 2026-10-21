@@ -45,9 +45,19 @@ def load_or_raise(source: str) -> tuple[Profile, list[dict]]:
     return profile, out
 
 
+def import_cv(data: bytes, filename: str) -> dict:
+    from phoenix.importer import ImportError_, import_document
+    try:
+        return import_document(data, filename).to_dict()
+    except ImportError_ as e:
+        raise UserError(str(e), status=422) from None
+
+
 def config(settings) -> dict:
     return {
         "version": __version__,
+        "max_upload_mb": settings.max_upload_mb,
+        "import_enabled": settings.enable_import,
         "auth_required": bool(settings.api_token),
         "max_source_kb": settings.max_source_kb,
         "formats": [{"name": f.name, "extension": f.extension, "description": f.description} for f in FORMATS.values()],

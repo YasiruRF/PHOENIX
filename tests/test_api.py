@@ -204,3 +204,76 @@ def test_settings_from_env() -> None:
     assert s.cors_origins == ("https://a.io", "https://b.io")
     d = Settings.from_env({"PHOENIX_MAX_SOURCE_KB": "garbage"})
     assert d.max_source_kb == 200 and d.api_token is None and d.cors_origins == ()
+
+
+# ---- import
+def _b64(data: bytes) -> str:
+    import base64
+    return base64.b64encode(data).decode()
+
+
+def _template_pdf() -> bytes:
+    from tests.test_importer import template_cv
+    return template_cv()
+
+
+def test_import_a_pdf_returns_cvml_scan_and_rebuilt_score(c: TestClient) -> None:
+    r = c.post("/api/import", json={"filename": "ada.pdf", "data_base64": _b64(_template_pdf())})
+    j = r.json()
+    assert r.status_code == 200 and j["ok"] and j["kind"] == "pdf"
+    assert j["stats"]["claims"] == 4 and j["stats"]["experience"] == 1 and j["coverage"]["ratio"] >= 0.99
+    assert 'name: "Ada Lovelace"' in j["cvml"]
+    assert j["rebuilt"]["readability"] >= 99 and j["scan"]["readability"]["score"] > 0
+    # the returned CVML is valid and can go straight into the other endpoints
+    assert c.post("/api/check", json={"source": j["cvml"]}).json()["ok"]
+    assert c.post("/api/build", json={"source": j["cvml"], "view": "main", "formats": ["pdf"]}).status_code == 200
+
+
+def test_import_errors_are_clear(c: TestClient) -> None:
+    assert c.post("/api/import", json={"filename": "x", "data_base64": "!!!not base64!!!"}).status_code == 422
+    r = c.post("/api/import", json={"filename": "x.pdf", "data_base64": _b64(b"%PDF-1.7 garbage")})
+    assert r.status_code == 422 and "damaged" in r.json()["detail"]
+    r = c.post("/api/import", json={"filename": "x.txt", "data_base64": _b64(b"")})
+    assert r.status_code == 422 and "empty" in r.json()["detail"]
+    assert c.post("/api/import", json={"filename": "x"}).status_code == 422      # schema
+
+
+def test_import_upload_size_limit() -> None:
+    c = client(max_upload_mb=1, rate_limit_per_min=0)
+    big = _b64(b"a" * (2 * 1024 * 1024))
+    r = c.post("/api/import", json={"filename": "big.txt", "data_base64": big})
+    assert r.status_code == 413 and "1 MB" in r.json()["detail"]
+    ok = c.post("/api/import", json={"filename": "small.txt", "data_base64": _b64(b"Sam Lee\nsam@lee.io\n\nSUMMARY\nHi.\n")})
+    assert ok.status_code == 200
+
+
+def test_import_is_a_heavy_endpoint_and_respects_auth() -> None:
+    c = client(rate_limit_per_min=12)
+    body = {"filename": "a.txt", "data_base64": _b64(b"Sam Lee\nsam@lee.io\n\nSUMMARY\nHi.\n")}
+    assert [c.post("/api/import", json=body).status_code for _ in range(2)] == [200, 200]    # cost 5 each
+    assert c.post("/api/import", json=body).status_code == 429
+    secured = client(api_token="tok", rate_limit_per_min=0)
+    assert secured.post("/api/import", json=body).status_code == 401
+    assert secured.post("/api/import", json=body, headers={"X-API-Key": "tok"}).status_code == 200
+
+
+def test_import_leaves_nothing_on_disk(c: TestClient, tmp_path: Path, monkeypatch) -> None:
+    import tempfile
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    c.post("/api/import", json={"filename": "ada.pdf", "data_base64": _b64(_template_pdf())})
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_config_reports_the_upload_limit(c: TestClient) -> None:
+    assert c.get("/api/config").json()["max_upload_mb"] == 5
+    assert Settings.from_env({"PHOENIX_MAX_UPLOAD_MB": "9"}).max_upload_mb == 9
+
+
+def test_import_can_be_switched_off() -> None:
+    c = client(enable_import=False, rate_limit_per_min=0)
+    r = c.post("/api/import", json={"filename": "a.txt", "data_base64": _b64(b"Sam Lee\nsam@lee.io\n")})
+    assert r.status_code == 403 and "disabled" in r.json()["detail"]
+    assert c.get("/api/config").json()["import_enabled"] is False
+    assert c.post("/api/check", json={"source": SRC}).status_code == 200          # everything else still works
+    assert Settings.from_env({"PHOENIX_ENABLE_IMPORT": "off"}).enable_import is False
+    assert Settings.from_env({}).enable_import is True

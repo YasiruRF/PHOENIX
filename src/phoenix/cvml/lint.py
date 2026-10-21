@@ -5,6 +5,7 @@
   W203  tense does not match the role (present role with a past-tense verb, finished role with a base-form verb)
   W204  very long claim
   W205  inconsistent ending punctuation within one item
+  W013  experience or education entry with no start date (dates help readers and parsers)
   W210  ownership verb (led, managed, owned...) with no scope (team size, scale) and no evidence
 """
 from __future__ import annotations
@@ -31,6 +32,10 @@ def _warn(code: str, msg: str, line: int) -> Diagnostic:
 
 def lint_profile(p: Profile) -> list[Diagnostic]:
     out: list[Diagnostic] = []
+    for e in (*p.experience, *p.education):
+        if e.start is None:
+            name = getattr(e, "organisation", None) or e.institution
+            out.append(_warn("W013", f"{name!r} has no start date", e.line))
     groups = [("experience", x, x.current, x.end is not None) for x in p.experience] + \
              [("project", x, x.current, x.end is not None) for x in p.projects] + \
              [("award", x, False, False) for x in p.awards]

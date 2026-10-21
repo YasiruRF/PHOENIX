@@ -44,6 +44,7 @@ document is the reference.
 ### Heavy (CPU; rate-limit cost 5; at most `PHOENIX_MAX_CONCURRENT` at once)
 | Endpoint | Body (besides `source`, `view`, `job?`) | Returns |
 |---|---|---|
+| `POST /api/import` | `{filename, data_base64}` (no `source`/`view`) | `{ok, cvml, kind, pages, diagnostics[], notes[], review[], stats, coverage{ratio, words_not_placed}, scan{issues[], findings[], agreement, readability}, rebuilt{readability, band, pages, findings}}` ([IMPORT.md](IMPORT.md)); 403 if disabled, 413 over the upload limit, 422 for an unreadable file |
 | `POST /api/preview` | `style`, `headings`, `max_pages` | `{pages: [data-URI PNG], page_count, notes, ok, findings[]}` |
 | `POST /api/build` | `formats[]`, `style`, `headings`, `max_pages`, `embed_json` | a ZIP (`cv-<view>.zip`) of the requested files, plus `NOTES.txt` if any step had notes |
 | `POST /api/score` | `representations[]`, `style`, `headings`, `normalise`, `max_pages`; `job` optional | `{<representation>: {card, text}}` ([SCORING.md](SCORING.md)) |
@@ -66,6 +67,8 @@ With a token: add `-H 'X-API-Key: <token>'` (or `Authorization: Bearer <token>`)
 |---|---|---|
 | `PHOENIX_API_TOKEN` | unset | if set, every `/api/*` call except `/api/config` needs it |
 | `PHOENIX_MAX_SOURCE_KB` | 200 | largest CVML source accepted |
+| `PHOENIX_MAX_UPLOAD_MB` | 5 | largest CV file accepted by `/api/import` (travels as base64, about 4/3 larger on the wire) |
+| `PHOENIX_ENABLE_IMPORT` | 1 | `0`/`false`/`off` disables `/api/import` (it parses untrusted files); the UI hides the Import step |
 | `PHOENIX_MAX_CONCURRENT` | 2 | simultaneous heavy jobs; extra requests get 503 |
 | `PHOENIX_RATE_LIMIT_PER_MIN` | 120 | per client address, POSTs only (heavy calls cost 5); 0 disables. In-memory and per instance |
 | `PHOENIX_OPT_MAX_BUDGET` | 24 | cap on presentation trials per optimise request |

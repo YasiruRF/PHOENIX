@@ -37,9 +37,34 @@
       <label>Preferred keywords (comma-separated) <input id="job-preferred"></label>
     </details>
 
+    <nav class="steps" id="steps" aria-label="Workflow"></nav>
     <div class="tabs" role="tablist" id="tabs"></div>
 
-    <div id="panel-diagnostics" class="panel" role="tabpanel"><ul id="diag-list" class="list"></ul><p id="diag-summary" class="muted"></p></div>
+    <div id="panel-import" class="panel" role="tabpanel">
+      <p>Start with the CV you already have. It is read, turned into editable CVML, and checked the way a parser would read it.
+         The file is processed in memory and not stored.</p>
+      <div class="row">
+        <input id="cv-file" type="file" accept=".pdf,.docx,.txt,.md,.markdown" aria-label="CV file">
+        <button id="btn-import" type="button" class="primary">Import</button>
+        <span id="import-status" class="muted" role="status" aria-live="polite"></span>
+      </div>
+      <p class="muted">PDF (text-based, up to 12 pages), Word (.docx), text or Markdown. Scanned PDFs are not supported: there is no OCR.</p>
+      <div id="import-out" hidden>
+        <h3>Before and after</h3>
+        <div id="import-compare"></div>
+        <h3>What was found</h3>
+        <div id="import-found"></div>
+        <h3>Please review</h3>
+        <ul id="import-review" class="list"></ul>
+        <h3>What machines make of your original file</h3>
+        <ul id="import-issues" class="list"></ul>
+        <div class="row"><button id="btn-use-import" type="button" class="primary">Use this CVML</button>
+          <span class="muted">Replaces the editor content. Everything imported is marked <em>claimed</em>, never verified.</span></div>
+      </div>
+      <p class="muted">No file yet? <button id="btn-example-2" type="button">Load the example</button> or write CVML directly.</p>
+    </div>
+
+    <div id="panel-diagnostics" class="panel" role="tabpanel" hidden><ul id="diag-list" class="list"></ul><p id="diag-summary" class="muted"></p></div>
 
     <div id="panel-preview" class="panel" role="tabpanel" hidden>
       <div class="row"><button id="btn-pdf" type="button">Refresh PDF preview</button><span id="pdf-note" class="muted"></span></div>
