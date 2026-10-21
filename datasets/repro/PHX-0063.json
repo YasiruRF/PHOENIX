@@ -1,0 +1,26 @@
+{
+  "baseline_score": 1.0,
+  "changed_field": "encoding",
+  "changed_to": "hyphens",
+  "environment": {
+    "pdfminer.six": "20260107",
+    "pymupdf": "2.0",
+    "pypdf": "6.17.0",
+    "python": "3.13.16",
+    "reference_ats": "0.3.0",
+    "reportlab": "5.0.1"
+  },
+  "expected": {
+    "classify_recall": 0.85,
+    "parse_recall": 0.85,
+    "score": 1.0
+  },
+  "expected_failure_classes": [
+    "PARSE_CORRUPTION"
+  ],
+  "extractor": "pymupdf",
+  "family": "encoding",
+  "id": "PHX-0063",
+  "kind": "failure",
+  "normalise": false
+}

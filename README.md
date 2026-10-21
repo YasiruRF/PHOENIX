@@ -4,7 +4,7 @@ PHOENIX is a research framework for studying how Applicant Tracking Systems (ATS
 parse, classify, and evaluate candidate documents, and for finding **reproducible**
 failure modes in that pipeline using controlled, synthetic test documents.
 
-> Status: planning. No code yet. See [docs/plan.md](docs/plan.md).
+> Status: milestones 1-4 complete; milestone 5 framework built but no external system tested; release package prepared. See [docs/plan.md](docs/plan.md) and [docs/RESULTS.md](docs/RESULTS.md).
 
 ## Goals
 
@@ -28,7 +28,9 @@ See [docs/scope-and-ethics.md](docs/scope-and-ethics.md) — these boundaries ar
 | [docs/architecture.md](docs/architecture.md) | Components and data flow |
 | [docs/methodology.md](docs/methodology.md) | Experimental pipeline and test families |
 | [docs/data-model.md](docs/data-model.md) | Experiment record schema and storage |
-| [docs/plan.md](docs/plan.md) | Milestones, deliverables, exit criteria |
+| [docs/plan.md](docs/plan.md) | Milestones, status, exit criteria |
+| [docs/RESULTS.md](docs/RESULTS.md) | Generated experiment results |
+| [docs/REPRODUCING.md](docs/REPRODUCING.md) | How to reproduce everything |
 | [docs/scope-and-ethics.md](docs/scope-and-ethics.md) | Scope, authorisation, data handling |
 | [docs/adr/](docs/adr/) | Architecture decision records |
 
@@ -64,3 +66,13 @@ python -m phoenix.run_ats cv.pdf --job examples/jobs/software_engineer.json --al
 Prints each stage (parse, classify, evaluate) separately and compares scores across extractors.
 Job spec: `{"title": "...", "required": [...], "preferred": [...]}`. Scores reflect keywords
 actually present in the CV text; a result is a diagnostic, not a prediction for any real ATS.
+
+## Experiments (Milestones 3-4)
+
+```bash
+python -m phoenix.experiments.battery    # runs the battery, rewrites docs/RESULTS.md, datasets/
+python -m pytest -q                      # includes replay of frozen repro cases
+```
+
+External systems can only be contacted through `phoenix.external`, which requires a written-permission
+record in `authorisations/` and refuses non-synthetic documents. See [authorisations/README.md](authorisations/README.md).

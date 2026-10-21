@@ -4,12 +4,12 @@
 
 | # | Milestone | Status |
 | --- | --- | --- |
-| 1 | PDF laboratory | Done (inspector, 3 extractors, generator). PHX-0001 not yet recorded: needs the Milestone 3 runner. |
-| 2 | Reference ATS | **Done.** `ReferenceATS` runs parse → classify → evaluate with a trace per stage; ground-truth scoring attributes errors to a stage. |
-| 3 | Differential testing | Not started |
-| 4 | Failure analysis | Not started |
-| 5 | Authorised external testing | Blocked on per-target written permission |
-| 6 | Research release | Not started |
+| 1 | PDF laboratory | **Done.** Inspector, 3 extractors, deterministic generator, synthetic dataset with hashes. |
+| 2 | Reference ATS | **Done.** Instrumented parse → classify → evaluate with ground-truth stage attribution. |
+| 3 | Differential testing | **Done.** `VariantSpec` (one variable at a time), runner, SQLite store; 72 experiments (12 variants × 3 extractors × normalisation on/off), 3 runs each. |
+| 4 | Failure analysis | **Done.** Rule-based failure taxonomy with severity; generated `docs/RESULTS.md`; 24 frozen repro cases replayed by the test suite. |
+| 5 | Authorised external testing | **Framework done; no external testing performed.** Authorisation gate, synthetic-only guard and submission cap are implemented and tested. No permission has been granted for any real system, so `authorisations/` is empty and no real-ATS adapter exists. |
+| 6 | Research release | **Release package prepared, not published.** Framework, dataset, repro cases, `docs/RESULTS.md`, `docs/REPRODUCING.md`. A licence has not been chosen. |
 
 ### Milestone 2 notes
 - Header aliases (e.g. "Professional Summary", "Technical Skills") and structured fields (contact, skills, date ranges).
@@ -38,3 +38,10 @@
 - Non-determinism in real ATS → mitigate with repeat runs and recorded versions.
 - Extraction vs evaluation conflation → enforced stage separation.
 - Scope creep into live-system manipulation → authorisation gate.
+
+### Milestone 3-4 notes
+- Findings so far concern the **reference ATS only**: ligature / decomposed-accent / non-breaking-hyphen text breaks exact
+  matching (fixed by NFKC), unrecognised headings zero the classification, and layout/order/bullet/font changes had no effect.
+- The battery exposed a reference-parser bug (one-skill-per-line lists were fused); it was fixed and the battery re-run.
+- The reading-order detector counts only claims that occur once in the text, to avoid false positives from short skills.
+- Not yet covered: multi-profile / multi-job statistics, OCR'd documents, more layouts (tables, sidebars, text boxes).

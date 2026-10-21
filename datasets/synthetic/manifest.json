@@ -1,0 +1,223 @@
+{
+  "encoding-09-var.pdf": {
+    "family": "encoding",
+    "sha256": "c20cf35b31fe97fa34f240a33cf54ad678f5c29a3e6480b4e31977ab6898f03d",
+    "spec": {
+      "bullet_char": "-",
+      "encoding": "nbsp",
+      "font": "dejavu",
+      "heading_style": "upper",
+      "layout": "single",
+      "section_order": [
+        "SUMMARY",
+        "SKILLS",
+        "EXPERIENCE",
+        "EDUCATION"
+      ]
+    }
+  },
+  "encoding-10-var.pdf": {
+    "family": "encoding",
+    "sha256": "8307ff78445ca911d781c7339afc89f0d43dde116da0f54773c32214bacac24e",
+    "spec": {
+      "bullet_char": "-",
+      "encoding": "ligatures",
+      "font": "dejavu",
+      "heading_style": "upper",
+      "layout": "single",
+      "section_order": [
+        "SUMMARY",
+        "SKILLS",
+        "EXPERIENCE",
+        "EDUCATION"
+      ]
+    }
+  },
+  "encoding-11-var.pdf": {
+    "family": "encoding",
+    "sha256": "2d23f8928c5a88a31ba2ffa929fd260c2b81e95c20cdb925bb2e99b7f7519ed3",
+    "spec": {
+      "bullet_char": "-",
+      "encoding": "hyphens",
+      "font": "dejavu",
+      "heading_style": "upper",
+      "layout": "single",
+      "section_order": [
+        "SUMMARY",
+        "SKILLS",
+        "EXPERIENCE",
+        "EDUCATION"
+      ]
+    }
+  },
+  "encoding-12-var.pdf": {
+    "family": "encoding",
+    "sha256": "17c4836dafe109d2a899f558f90725952a068289d0444576bbd43a61134b5278",
+    "spec": {
+      "bullet_char": "-",
+      "encoding": "nfd",
+      "font": "dejavu",
+      "heading_style": "upper",
+      "layout": "single",
+      "section_order": [
+        "SUMMARY",
+        "SKILLS",
+        "EXPERIENCE",
+        "EDUCATION"
+      ]
+    }
+  },
+  "formatting-00-base.pdf": {
+    "family": "formatting",
+    "sha256": "b6ffa25788dda91f0f7b27d1de251b8608787d180867fdf7d3ae545ef1767b09",
+    "spec": {
+      "bullet_char": "-",
+      "encoding": "none",
+      "font": "helvetica",
+      "heading_style": "upper",
+      "layout": "single",
+      "section_order": [
+        "SUMMARY",
+        "SKILLS",
+        "EXPERIENCE",
+        "EDUCATION"
+      ]
+    }
+  },
+  "formatting-01-var.pdf": {
+    "family": "formatting",
+    "sha256": "47c1b83e931a38723144e25eca9a18d70822e33739c4944086e0783c1c7de55c",
+    "spec": {
+      "bullet_char": "-",
+      "encoding": "none",
+      "font": "helvetica",
+      "heading_style": "upper",
+      "layout": "two_column",
+      "section_order": [
+        "SUMMARY",
+        "SKILLS",
+        "EXPERIENCE",
+        "EDUCATION"
+      ]
+    }
+  },
+  "formatting-02-var.pdf": {
+    "family": "formatting",
+    "sha256": "88ff8569c520ac171bcc19f22c44f48c84b4f87ee707543c542e0328f3f7b480",
+    "spec": {
+      "bullet_char": "\u2022",
+      "encoding": "none",
+      "font": "helvetica",
+      "heading_style": "upper",
+      "layout": "single",
+      "section_order": [
+        "SUMMARY",
+        "SKILLS",
+        "EXPERIENCE",
+        "EDUCATION"
+      ]
+    }
+  },
+  "formatting-03-var.pdf": {
+    "family": "formatting",
+    "sha256": "c20cf35b31fe97fa34f240a33cf54ad678f5c29a3e6480b4e31977ab6898f03d",
+    "spec": {
+      "bullet_char": "-",
+      "encoding": "none",
+      "font": "dejavu",
+      "heading_style": "upper",
+      "layout": "single",
+      "section_order": [
+        "SUMMARY",
+        "SKILLS",
+        "EXPERIENCE",
+        "EDUCATION"
+      ]
+    }
+  },
+  "order-07-var.pdf": {
+    "family": "order",
+    "sha256": "1a439ee3c9506c61d1334a1ffb5cd664fb099b4a892a1ad7b64ba1aa5b3fecfc",
+    "spec": {
+      "bullet_char": "-",
+      "encoding": "none",
+      "font": "helvetica",
+      "heading_style": "upper",
+      "layout": "single",
+      "section_order": [
+        "EDUCATION",
+        "SKILLS",
+        "EXPERIENCE",
+        "SUMMARY"
+      ]
+    }
+  },
+  "order-08-var.pdf": {
+    "family": "order",
+    "sha256": "735eff3212ef523def6a3e6b5727700aede3c5d45fd726db08ea3d35ad60ea16",
+    "spec": {
+      "bullet_char": "-",
+      "encoding": "none",
+      "font": "helvetica",
+      "heading_style": "upper",
+      "layout": "single",
+      "section_order": [
+        "SUMMARY",
+        "EXPERIENCE",
+        "EDUCATION",
+        "SKILLS"
+      ]
+    }
+  },
+  "semantic-04-var.pdf": {
+    "family": "semantic",
+    "sha256": "f2309d92ca9029fe824d5bc19518887f98c103ce5c44080a976679fbcd157931",
+    "spec": {
+      "bullet_char": "-",
+      "encoding": "none",
+      "font": "helvetica",
+      "heading_style": "title",
+      "layout": "single",
+      "section_order": [
+        "SUMMARY",
+        "SKILLS",
+        "EXPERIENCE",
+        "EDUCATION"
+      ]
+    }
+  },
+  "semantic-05-var.pdf": {
+    "family": "semantic",
+    "sha256": "be74b62ee21c722c487f3954de409d1a7d23bf5bdd27106bfe7daed130926eb9",
+    "spec": {
+      "bullet_char": "-",
+      "encoding": "none",
+      "font": "helvetica",
+      "heading_style": "alias",
+      "layout": "single",
+      "section_order": [
+        "SUMMARY",
+        "SKILLS",
+        "EXPERIENCE",
+        "EDUCATION"
+      ]
+    }
+  },
+  "semantic-06-var.pdf": {
+    "family": "semantic",
+    "sha256": "c261f7060b07fcd1584f7e75f00bf5d7cd8ad416c8e9fe6b61ba81065287423f",
+    "spec": {
+      "bullet_char": "-",
+      "encoding": "none",
+      "font": "helvetica",
+      "heading_style": "creative",
+      "layout": "single",
+      "section_order": [
+        "SUMMARY",
+        "SKILLS",
+        "EXPERIENCE",
+        "EDUCATION"
+      ]
+    }
+  }
+}

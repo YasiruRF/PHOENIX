@@ -1,0 +1,15 @@
+{
+  "system": "reference_ats",
+  "version": "0.3.0",
+  "authorised": true,
+  "supported_formats": ["pdf (text layer only; no OCR)"],
+  "observable_outputs": ["extracted text", "sections", "structured fields", "keyword score with locations"],
+  "workflow": ["parse (one of pymupdf|pypdf|pdfminer)", "optional NFKC normalisation", "classify sections by header", "extract fields", "weighted keyword score"],
+  "claims": [
+    {"statement": "Ligature glyphs (e.g. U+FB02) are returned verbatim by all three extractors", "status": "verified", "source": "docs/RESULTS.md, encoding=ligatures"},
+    {"statement": "NFKC normalisation recovers ligature, decomposed-accent and non-breaking-hyphen text", "status": "verified", "source": "docs/RESULTS.md, 'Effect of NFKC normalisation'"},
+    {"statement": "Headings outside the alias table are not recognised, zeroing every section", "status": "verified", "source": "docs/RESULTS.md, heading_style=creative"},
+    {"statement": "Reordering sections (two orderings tested) does not change results", "status": "verified", "source": "docs/RESULTS.md, order family"},
+    {"statement": "Real ATS platforms behave like this reference", "status": "unknown", "source": "not tested; requires authorisation (Milestone 5)"}
+  ]
+}

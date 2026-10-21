@@ -18,6 +18,7 @@ from __future__ import annotations
 import hashlib
 import re
 import time
+import unicodedata
 from dataclasses import asdict, dataclass, field
 
 from phoenix.pdfinspect.extractors import EXTRACTORS
@@ -48,6 +49,20 @@ DATE_RANGE_RE = re.compile(
     re.IGNORECASE,
 )
 BULLET_RE = re.compile(r"^\s*[•\-*▪●]\s+")
+
+
+# ---------------------------------------------------------------- text normalisation
+
+_DASHES = dict.fromkeys(map(ord, "\u2010\u2011\u2012\u2013\u2014\u2015\u2212"), "-")
+
+
+def normalise_text(text: str) -> str:
+    """NFKC (folds ligatures, composes accents, NBSP -> space) plus dash folding.
+
+    Off by default: the baseline ATS is deliberately naive. Turning it on is
+    the 'fix' whose effect Milestone 3 measures.
+    """
+    return unicodedata.normalize("NFKC", text).translate(_DASHES)
 
 
 # ---------------------------------------------------------------- data
@@ -175,6 +190,9 @@ def _split_skills(skills_text: str) -> list[str]:
 
     Handles 'Category: a, b, c' lines and wrapped continuation lines.
     """
+    lines = [ln.strip() for ln in skills_text.splitlines() if ln.strip()]
+    if lines and not any("," in ln or ":" in ln for ln in lines):
+        return [re.sub(r"^[•\-*▪●]\s*", "", ln).strip(" .;") for ln in lines]  # one skill per line
     merged: list[str] = []
     for line in skills_text.splitlines():
         line = line.strip()
@@ -271,21 +289,27 @@ def evaluate(
 class ReferenceATS:
     """parse -> classify -> evaluate, with every stage's output retained."""
 
-    VERSION = "0.2.0"
+    VERSION = "0.3.0"
 
-    def __init__(self, extractor: str = "pymupdf") -> None:
+    def __init__(self, extractor: str = "pymupdf", normalise: bool = False) -> None:
         if extractor not in EXTRACTORS:
             raise ValueError(f"unknown extractor {extractor!r}; choose from {sorted(EXTRACTORS)}")
         self.extractor = extractor
+        self.normalise = normalise
+
+    @property
+    def name(self) -> str:
+        return f"reference_ats[{self.extractor}{'+nfkc' if self.normalise else ''}]"
 
     def parse(self, pdf_path: str) -> ParseTrace:
         t0 = time.perf_counter()
         result = EXTRACTORS[self.extractor](pdf_path)
+        text = normalise_text(result.text) if self.normalise else result.text
         return ParseTrace(
             extractor=self.extractor,
-            text=result.text,
-            text_sha256=hashlib.sha256(result.text.encode()).hexdigest(),
-            word_count=len(result.text.split()),
+            text=text,
+            text_sha256=hashlib.sha256(text.encode()).hexdigest(),
+            word_count=len(text.split()),
             page_count=result.page_count,
             seconds=time.perf_counter() - t0,
         )

@@ -50,7 +50,7 @@ SAMPLE_PROFILE = CandidateProfile(
         "Backend engineer with 5 years building distributed data pipelines in "
         "Python and Go, focused on reliability and observability."
     ),
-    skills=["Python", "Go", "Kubernetes", "PostgreSQL", "Kafka", "Terraform", "AWS"],
+    skills=["Python", "Go", "Kubernetes", "PostgreSQL", "Kafka", "Confluent", "Terraform", "AWS"],
     experience=[
         Experience(
             title="Senior Backend Engineer",
@@ -74,5 +74,5 @@ SAMPLE_PROFILE = CandidateProfile(
             ],
         ),
     ],
-    education=[Education(degree="B.Sc. Computer Science", school="State University", year="2019")],
+    education=[Education(degree="B.Sc. Computer Science", school="Universit\u00e9 de Montr\u00e9al", year="2019")],
 )

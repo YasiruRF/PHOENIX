@@ -47,11 +47,12 @@ class GroundTruthReport:
     email_ok: bool = False
     phone_ok: bool = False
     skills_recall: float = 0.0
+    interleaved: list[tuple[str, str]] = field(default_factory=list)  # section pairs whose claims overlap in reading order
 
     @property
     def failing_stage(self) -> str | None:
         """Earliest stage at which information was lost, or None if all correct."""
-        if self.parse_missing:
+        if self.parse_missing or self.interleaved:
             return "parse"
         if self.misclassified or self.skills_recall < 1.0 or not (self.email_ok and self.phone_ok):
             return "classify"
@@ -66,9 +67,14 @@ def score_against_truth(trace: PipelineTrace, profile: CandidateProfile) -> Grou
     parse_missing: list[str] = []
     misclassified: list[tuple[str, str]] = []
     parsed = classified = 0
+    spans: dict[str, list[int]] = {}
     for section, claim in claims:
         c = _norm(claim)
-        if c in raw:
+        pos = raw.find(c)
+        if pos >= 0:
+            if raw.count(c) == 1:  # ambiguous claims ("Python" also appears in the summary) can't be located
+                lo, hi = spans.setdefault(section, [pos, pos + len(c)])
+                spans[section] = [min(lo, pos), max(hi, pos + len(c))]
             parsed += 1
             if c in sections.get(section, ""):
                 classified += 1
@@ -76,6 +82,12 @@ def score_against_truth(trace: PipelineTrace, profile: CandidateProfile) -> Grou
                 misclassified.append((section, claim))
         else:
             parse_missing.append(claim)
+
+    names = sorted(spans)
+    interleaved = [
+        (a, b) for i, a in enumerate(names) for b in names[i + 1:]
+        if spans[a][0] < spans[b][1] and spans[b][0] < spans[a][1]
+    ]
 
     fields = trace.classify.fields
     found_skills = {_norm(s) for s in fields.skills}
@@ -90,4 +102,5 @@ def score_against_truth(trace: PipelineTrace, profile: CandidateProfile) -> Grou
         email_ok=_norm(fields.email or "") == _norm(profile.email),
         phone_ok=_norm(fields.phone or "") == _norm(profile.phone),
         skills_recall=len(found_skills & want_skills) / (len(want_skills) or 1),
+        interleaved=interleaved,
     )
