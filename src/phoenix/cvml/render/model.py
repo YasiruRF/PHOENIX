@@ -14,15 +14,9 @@ from phoenix.cvml.tailor import Tailored
 _MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 _HYPHENS = str.maketrans({"‐": "-", "‑": "-", " ": " "})
 
-HEADINGS = {  # wording the reference ATS and common parsers recognise as section headers
-    "summary": "Professional Summary",
-    "education": "Education",
-    "skills": "Technical Skills",
-    "experience": "Professional Experience",
-    "leadership": "Leadership & Community",
-    "projects": "Projects",
-    "awards": "Competitions & Awards",
-}
+from .styles import HEADING_SETS
+
+HEADINGS = HEADING_SETS["standard"]  # wording the reference ATS and common parsers recognise as section headers
 
 
 def clean_text(text: str) -> str:
@@ -112,14 +106,17 @@ def _entry_education(e: Education) -> Entry:
     return Entry(title=title, dates=fmt_range(e.start, e.end, e.current, "Present"), meta=meta)
 
 
-def build_document(t: Tailored) -> Document:
+def build_document(t: Tailored, headings: str = "standard") -> Document:
+    if headings not in HEADING_SETS:
+        raise KeyError(f"unknown heading set {headings!r}; available: {sorted(HEADING_SETS)}")
+    names = HEADING_SETS[headings]
     p = t.profile
     person = p.person
     contact = [x for x in ("  |  ".join(y for y in (person.location, person.phone, person.email) if y),
                            "  |  ".join(person.links)) if x]
     sections: list[Section] = []
     for key in t.sections:
-        sec = Section(key=key, heading=HEADINGS[key])
+        sec = Section(key=key, heading=names[key])
         if key == "summary" and person.summary:
             sec.paragraphs = [person.summary]
         elif key == "education":

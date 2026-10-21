@@ -7,14 +7,15 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Inches, Pt, RGBColor
 
 from .model import Document
+from .styles import STYLES, Style
 
 BLACK = RGBColor(0, 0, 0)
 
 
-def _style_fonts(word: WordDocument, base: float) -> None:
+def _style_fonts(word: WordDocument, base: float, family: str) -> None:
     for name in ("Normal", "List Bullet", "Heading 1", "Heading 2"):
         st = word.styles[name]
-        st.font.name = "Arial"
+        st.font.name = family
         st.font.color.rgb = BLACK
     word.styles["Normal"].font.size = Pt(base)
     word.styles["List Bullet"].font.size = Pt(base)
@@ -25,7 +26,7 @@ def _style_fonts(word: WordDocument, base: float) -> None:
     word.styles["Heading 2"].font.italic = True
 
 
-def _plain_bullets(word: WordDocument) -> None:
+def _plain_bullets(word: WordDocument, family: str = "Arial") -> None:
     """Word's default bullet list draws its bullet in the Symbol font, which text extractors often return as garbage or
     nothing (and which PDF exports flag). Switch every bullet level to a plain "\u2022" in Arial."""
     from docx.oxml.ns import qn
@@ -42,7 +43,7 @@ def _plain_bullets(word: WordDocument) -> None:
             for attr in list(fonts.attrib):
                 del fonts.attrib[attr]
             for attr in ("w:ascii", "w:hAnsi", "w:cs"):
-                fonts.set(qn(attr), "Arial")
+                fonts.set(qn(attr), family)
 
 
 def _para(word: WordDocument, text: str, bold: bool = False, size: float | None = None, after: float = 0,
@@ -57,26 +58,34 @@ def _para(word: WordDocument, text: str, bold: bool = False, size: float | None 
     return p
 
 
-def render_docx(doc: Document, path: str, font_size: float = 10) -> str:
+_FAMILY = {"helvetica": "Arial", "times": "Times New Roman"}
+
+
+def render_docx(doc: Document, path: str, font_size: float | None = None, style: Style | str = "classic") -> str:
+    style = STYLES[style] if isinstance(style, str) else style
+    font_size = font_size or style.base_size + 0.8
     word = WordDocument()
     sec = word.sections[0]
     sec.left_margin = sec.right_margin = Inches(0.7)
     sec.top_margin = sec.bottom_margin = Inches(0.6)
-    _style_fonts(word, font_size)
-    _plain_bullets(word)
+    _style_fonts(word, font_size, _FAMILY[style.font])
+    _plain_bullets(word, _FAMILY[style.font])
 
     props = word.core_properties
     props.title, props.author, props.subject, props.keywords, props.comments = (
         doc.title, doc.name, "Curriculum vitae", "", "")
 
-    _para(word, doc.name.upper(), bold=True, size=font_size + 8)
+    align = WD_ALIGN_PARAGRAPH.CENTER if style.centered_header else None
+    head = [_para(word, doc.name.upper() if style.heading_case == "upper" else doc.name, bold=True,
+                  size=font_size + style.name_extra - 1)]
     if doc.headline:
-        _para(word, doc.headline, size=font_size + 1)
-    for line in doc.contact:
-        _para(word, line, size=font_size - 0.5)
+        head.append(_para(word, doc.headline, size=font_size + 1))
+    head += [_para(word, line, size=font_size - 0.5) for line in doc.contact]
+    for para in head:
+        para.alignment = align
 
     for s in doc.sections:
-        h = word.add_heading(s.heading.upper(), level=1)
+        h = word.add_heading(s.heading.upper() if style.heading_case == "upper" else s.heading, level=1)
         h.paragraph_format.space_before = Pt(8)
         h.paragraph_format.space_after = Pt(2)
         for text in s.paragraphs:

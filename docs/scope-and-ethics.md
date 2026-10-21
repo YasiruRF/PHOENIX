@@ -26,3 +26,11 @@ Reproduced failures and evidence quality — not by whether a document "beats" a
 - Output must contain only text a human reader can see. No hidden or machine-only content. Embedded JSON is allowed only if
   every word in it is also extractable from the page (`MirrorError` otherwise), and carries no status or evidence fields.
 - Real CVs are never marked as synthetic, so the external-testing gate can never send one anywhere.
+
+## Optimiser and scoring rules
+- The optimiser may vary presentation (style, recognised heading wording, font size above a readable floor) and may *suggest*
+  showing existing, true content. It never edits the source, adds content, or rewords claims.
+- Suggested keywords must already occur in the author's own text; keywords absent from the history are reported, never inserted.
+- Readability is independent of any job, so it cannot be raised with keywords. Match is bounded by a ceiling computed from the
+  author's whole history.
+- Scores describe the project's reference ATS and stand-in extractors, never a real system.

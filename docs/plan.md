@@ -68,7 +68,7 @@ The IR extends `CandidateProfile`, so the generator, ground truth and battery ke
 | B. Semantic analyser **(done)** | Required fields, date order/overlap, duplicates, evidence required for quantified claims, declared-skill references. `claimed` is never promoted to `verified`. | Invalid-source test suite, one clear diagnostic per rule |
 | C. Tailoring **(done)** | Job spec → selection and ordering of existing facts only; every omission/reorder logged; never adds or strengthens a claim. | Robotics and software CVs regenerate from one source with the same facts, different emphasis |
 | D. Compiler back ends **(done)** | PDF (safe layout found by the lab), DOCX, JSON. Any embedded machine-readable data must mirror the visible text; a check enforces this. | All outputs pass structural inspection with no warnings |
-| E. Lab integration | "Representation" becomes an experiment variable (plain PDF, PDF + embedded JSON, DOCX). Taxonomy and repro format extended; RESULTS regenerated. | ≥3 representations × 3 extractors × normalisation on/off, reproducible, frozen cases |
+| E. Lab integration **(done)** | "Representation" becomes an experiment variable (plain PDF, PDF + embedded JSON, DOCX). Taxonomy and repro format extended; RESULTS regenerated. | ≥3 representations × 3 extractors × normalisation on/off, reproducible, frozen cases |
 | F. Interface and release | CLI (`cvml check`, `cvml build --job`, `cvml lab`); UI only if the CLI proves useful; language docs and worked example. | Documented, reproducible from a clean checkout |
 
 ## Decisions
@@ -117,3 +117,22 @@ The IR extends `CandidateProfile`, so the generator, ground truth and battery ke
 - Findings fixed along the way: Word's default bullet uses the Symbol font (replaced with plain `•`); the reference ATS lacked
   a "Leadership" heading and merged that section into Projects (v0.3.1; lab results otherwise unchanged).
 - Open: visual templates, clickable links, phase E (does embedded JSON or DOCX vs PDF change extraction?), phase F.
+
+### Phase E, format engine, scoring and optimiser: done
+- **Format engine** (`render/engine.py`): registry of seven formats (pdf, docx, html, md, txt, json, jsonresume) and four single-column
+  styles / three heading vocabularies; adding a format is one function plus one registration. JSON Resume output validates
+  against the official schema (vendored in `tests/data/`).
+- **Scoring** (`phoenix/scoring/`, [SCORING.md](SCORING.md)): readability 0-100 (fidelity, structure, fields, agreement,
+  cleanliness; worst extractor decides) kept separate from job match (parsed / ideal / ceiling / absent). Negative-control tests
+  inject each failure and require the score to see it.
+- **Phase E** ([RESULTS_PHASE_E.md](RESULTS_PHASE_E.md)): 3 synthetic documents x 7 representations x normalisation off/on, 3 runs each =
+  42 measurements, all reproducible; 42 frozen cases replayed by `tests/test_phase_e.py`. Findings, for the stand-in extractors only:
+  plain PDF 99.4-99.7; DOCX and text formats 100; **DOCX exported to PDF by LibreOffice 95.6-99.4**, where pdfminer returned a bullet's text
+  out of order and the extractors disagreed more; attaching the visible JSON left extracted text **byte-identical** for all three PDF
+  extractors; normalisation changed nothing because the renderer never emits the characters it fixes.
+- **Optimiser** ([OPTIMISER.md](OPTIMISER.md)): iterative presentation search (readability) plus greedy content-selection *suggestions* (match);
+  never edits the source, never adds a keyword absent from the author's history, stops on target / convergence / budget.
+- Bugs found by building and testing these, now fixed with tests: the scorer penalised normalisation's intended dash folding; grid
+  search indexed the wrong dimension after a reorder; a stale `cvml check` note about unrendered projects.
+- Open: phase F (CLI polish, optional UI/API); visual templates beyond the four presets; Word's own DOCX->PDF export is untested;
+  no real ATS has been tested (needs written permission, see scope-and-ethics.md).

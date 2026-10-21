@@ -16,9 +16,10 @@ nothing in this document describes running software.
 | Data models | Pydantic v2 | Profile, claims, experiment records |
 | PDF reading | PyMuPDF, pypdf, pdfminer.six | Three independent extractors, compared |
 | PDF writing | ReportLab | Deterministic, byte-identical output |
-| DOCX writing | python-docx | Real heading/list styles; LibreOffice (optional, tests only) converts DOCX→PDF for verification |
+| DOCX writing | python-docx | Real heading/list styles |
+| DOCX→PDF (optional) | LibreOffice (`soffice`) | Only for the `docx>pdf` representation in the lab; tests and experiments skip it if absent. Not a runtime dependency of `cvml build` |
 | Storage | SQLite file (`experiments/results.sqlite`, gitignored) | Lab experiments only; synthetic data |
-| Tests | pytest | 100+ tests incl. replay of frozen repro cases |
+| Tests | pytest, jsonschema | 180+ tests incl. replay of frozen repro and Phase E cases; JSON Resume output is validated against the official schema |
 | Packaging | `pyproject.toml`, setuptools; console script `cvml` | |
 
 ## Planned, not built

@@ -1,0 +1,1074 @@
+{
+ "cases": [
+  {
+   "components": {
+    "agreement": 0.9714,
+    "cleanliness": 1.0,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-backend",
+   "match": 0.7778,
+   "normalise": false,
+   "per_extractor": {
+    "pdfminer": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pymupdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pypdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 99.57,
+   "representation": "pdf"
+  },
+  {
+   "components": {
+    "agreement": 0.9714,
+    "cleanliness": 1.0,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-backend",
+   "match": 0.7778,
+   "normalise": true,
+   "per_extractor": {
+    "pdfminer": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pymupdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pypdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 99.57,
+   "representation": "pdf"
+  },
+  {
+   "components": {
+    "agreement": 0.9714,
+    "cleanliness": 1.0,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-backend",
+   "match": 0.7778,
+   "normalise": false,
+   "per_extractor": {
+    "pdfminer": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pymupdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pypdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 99.57,
+   "representation": "pdf+json"
+  },
+  {
+   "components": {
+    "agreement": 0.9714,
+    "cleanliness": 1.0,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-backend",
+   "match": 0.7778,
+   "normalise": true,
+   "per_extractor": {
+    "pdfminer": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pymupdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pypdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 99.57,
+   "representation": "pdf+json"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-backend",
+   "match": 0.7778,
+   "normalise": false,
+   "per_extractor": {
+    "python-docx": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "docx"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-backend",
+   "match": 0.7778,
+   "normalise": true,
+   "per_extractor": {
+    "python-docx": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "docx"
+  },
+  {
+   "components": {
+    "agreement": 0.8453,
+    "cleanliness": 1.0,
+    "fidelity": 1.0,
+    "fields": 0.9375,
+    "structure": 0.9545
+   },
+   "doc_id": "jordan-backend",
+   "match": 0.7778,
+   "normalise": false,
+   "per_extractor": {
+    "pdfminer": {
+     "fidelity": 1.0,
+     "fields": 0.9375,
+     "structure": 0.9545
+    },
+    "pymupdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pypdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 95.6,
+   "representation": "docx>pdf"
+  },
+  {
+   "components": {
+    "agreement": 0.8453,
+    "cleanliness": 1.0,
+    "fidelity": 1.0,
+    "fields": 0.9375,
+    "structure": 0.9545
+   },
+   "doc_id": "jordan-backend",
+   "match": 0.7778,
+   "normalise": true,
+   "per_extractor": {
+    "pdfminer": {
+     "fidelity": 1.0,
+     "fields": 0.9375,
+     "structure": 0.9545
+    },
+    "pymupdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pypdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 95.6,
+   "representation": "docx>pdf"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-backend",
+   "match": 0.7778,
+   "normalise": false,
+   "per_extractor": {
+    "html-text": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "html"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-backend",
+   "match": 0.7778,
+   "normalise": true,
+   "per_extractor": {
+    "html-text": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "html"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-backend",
+   "match": 0.7778,
+   "normalise": false,
+   "per_extractor": {
+    "markdown-stripped": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "md"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-backend",
+   "match": 0.7778,
+   "normalise": true,
+   "per_extractor": {
+    "markdown-stripped": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "md"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-backend",
+   "match": 0.7778,
+   "normalise": false,
+   "per_extractor": {
+    "plain": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "txt"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-backend",
+   "match": 0.7778,
+   "normalise": true,
+   "per_extractor": {
+    "plain": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "txt"
+  },
+  {
+   "components": {
+    "agreement": 0.9768,
+    "cleanliness": 1.0,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-platform",
+   "match": 0.6667,
+   "normalise": false,
+   "per_extractor": {
+    "pdfminer": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pymupdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pypdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 99.65,
+   "representation": "pdf"
+  },
+  {
+   "components": {
+    "agreement": 0.9768,
+    "cleanliness": 1.0,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-platform",
+   "match": 0.6667,
+   "normalise": true,
+   "per_extractor": {
+    "pdfminer": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pymupdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pypdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 99.65,
+   "representation": "pdf"
+  },
+  {
+   "components": {
+    "agreement": 0.9768,
+    "cleanliness": 1.0,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-platform",
+   "match": 0.6667,
+   "normalise": false,
+   "per_extractor": {
+    "pdfminer": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pymupdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pypdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 99.65,
+   "representation": "pdf+json"
+  },
+  {
+   "components": {
+    "agreement": 0.9768,
+    "cleanliness": 1.0,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-platform",
+   "match": 0.6667,
+   "normalise": true,
+   "per_extractor": {
+    "pdfminer": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pymupdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pypdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 99.65,
+   "representation": "pdf+json"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-platform",
+   "match": 0.6667,
+   "normalise": false,
+   "per_extractor": {
+    "python-docx": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "docx"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-platform",
+   "match": 0.6667,
+   "normalise": true,
+   "per_extractor": {
+    "python-docx": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "docx"
+  },
+  {
+   "components": {
+    "agreement": 0.8083,
+    "cleanliness": 1.0,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-platform",
+   "match": 0.6667,
+   "normalise": false,
+   "per_extractor": {
+    "pdfminer": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pymupdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pypdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 97.12,
+   "representation": "docx>pdf"
+  },
+  {
+   "components": {
+    "agreement": 0.8083,
+    "cleanliness": 1.0,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-platform",
+   "match": 0.6667,
+   "normalise": true,
+   "per_extractor": {
+    "pdfminer": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pymupdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pypdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 97.12,
+   "representation": "docx>pdf"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-platform",
+   "match": 0.6667,
+   "normalise": false,
+   "per_extractor": {
+    "html-text": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "html"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-platform",
+   "match": 0.6667,
+   "normalise": true,
+   "per_extractor": {
+    "html-text": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "html"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-platform",
+   "match": 0.6667,
+   "normalise": false,
+   "per_extractor": {
+    "markdown-stripped": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "md"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-platform",
+   "match": 0.6667,
+   "normalise": true,
+   "per_extractor": {
+    "markdown-stripped": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "md"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-platform",
+   "match": 0.6667,
+   "normalise": false,
+   "per_extractor": {
+    "plain": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "txt"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "jordan-platform",
+   "match": 0.6667,
+   "normalise": true,
+   "per_extractor": {
+    "plain": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "txt"
+  },
+  {
+   "components": {
+    "agreement": 0.9593,
+    "cleanliness": 1.0,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "stress",
+   "match": 0.7778,
+   "normalise": false,
+   "per_extractor": {
+    "pdfminer": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pymupdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pypdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 99.39,
+   "representation": "pdf"
+  },
+  {
+   "components": {
+    "agreement": 0.9593,
+    "cleanliness": 1.0,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "stress",
+   "match": 0.7778,
+   "normalise": true,
+   "per_extractor": {
+    "pdfminer": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pymupdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pypdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 99.39,
+   "representation": "pdf"
+  },
+  {
+   "components": {
+    "agreement": 0.9593,
+    "cleanliness": 1.0,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "stress",
+   "match": 0.7778,
+   "normalise": false,
+   "per_extractor": {
+    "pdfminer": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pymupdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pypdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 99.39,
+   "representation": "pdf+json"
+  },
+  {
+   "components": {
+    "agreement": 0.9593,
+    "cleanliness": 1.0,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "stress",
+   "match": 0.7778,
+   "normalise": true,
+   "per_extractor": {
+    "pdfminer": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pymupdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pypdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 99.39,
+   "representation": "pdf+json"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "stress",
+   "match": 0.7778,
+   "normalise": false,
+   "per_extractor": {
+    "python-docx": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "docx"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "stress",
+   "match": 0.7778,
+   "normalise": true,
+   "per_extractor": {
+    "python-docx": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "docx"
+  },
+  {
+   "components": {
+    "agreement": 0.9599,
+    "cleanliness": 1.0,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "stress",
+   "match": 0.7778,
+   "normalise": false,
+   "per_extractor": {
+    "pdfminer": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pymupdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pypdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 99.4,
+   "representation": "docx>pdf"
+  },
+  {
+   "components": {
+    "agreement": 0.9599,
+    "cleanliness": 1.0,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "stress",
+   "match": 0.7778,
+   "normalise": true,
+   "per_extractor": {
+    "pdfminer": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pymupdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    },
+    "pypdf": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 99.4,
+   "representation": "docx>pdf"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "stress",
+   "match": 0.7778,
+   "normalise": false,
+   "per_extractor": {
+    "html-text": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "html"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "stress",
+   "match": 0.7778,
+   "normalise": true,
+   "per_extractor": {
+    "html-text": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "html"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "stress",
+   "match": 0.7778,
+   "normalise": false,
+   "per_extractor": {
+    "markdown-stripped": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "md"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "stress",
+   "match": 0.7778,
+   "normalise": true,
+   "per_extractor": {
+    "markdown-stripped": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "md"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "stress",
+   "match": 0.7778,
+   "normalise": false,
+   "per_extractor": {
+    "plain": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "txt"
+  },
+  {
+   "components": {
+    "agreement": null,
+    "cleanliness": null,
+    "fidelity": 1.0,
+    "fields": 1.0,
+    "structure": 1.0
+   },
+   "doc_id": "stress",
+   "match": 0.7778,
+   "normalise": true,
+   "per_extractor": {
+    "plain": {
+     "fidelity": 1.0,
+     "fields": 1.0,
+     "structure": 1.0
+    }
+   },
+   "readability": 100.0,
+   "representation": "txt"
+  }
+ ],
+ "environment": {
+  "pdfminer.six": "20260107",
+  "pymupdf": "2.0",
+  "pypdf": "6.17.0",
+  "python": "3.13.16",
+  "reference_ats": "0.3.1",
+  "reportlab": "5.0.1"
+ }
+}

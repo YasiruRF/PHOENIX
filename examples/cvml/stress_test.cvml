@@ -1,0 +1,68 @@
+// Synthetic stress document for representation experiments. Source text deliberately contains characters the lab found
+// problematic in extracted text: ligatures (U+FB01/FB02), a non-breaking hyphen (U+2011), a non-breaking space,
+// accented names, ampersands, parentheses, slashes and a URL. The renderer is expected to emit clean text for all of them.
+cvml 0.2;
+
+person {
+  name: "Zoë Naïve-Smith";
+  email: "zoe.naive@example.org";
+  phone: "+44 20 7946 0000";
+  location: "Zürich, Switzerland";
+  headline: "Site-Reliability & Platform Engineer";
+  summary: "Engineer ﬁnding ﬂaky systems and making them reliable; strong on CI/CD, on‑call tooling (PagerDuty) and cost control.";
+  links: ["github.com/example-zoe", "example.org/zoe"];
+}
+
+view "main" {
+  tags: ["main"];
+  sections: ["summary", "skills", "experience", "projects", "awards", "education", "leadership"];
+}
+
+skills "Platforms & Tools" { items: ["Kubernetes", "Terraform", "AWS (EC2, S3)", "CI/CD", "Confluent"]; tags: ["main"]; }
+skills "Languages" { items: ["Python", "Go", "C++", "Bash"]; }
+
+experience "Northwind Systems & Co." {
+  role: "Senior SRE";
+  start: 2021-02;
+  end: present;
+  location: "Zürich";
+  stack: ["Kubernetes", "Terraform", "Go"];
+  claim "Cut incident time-to-recovery by 45% (from 40 to 22 minutes) with automated runbooks." tagged("main");
+  claim "Owned the ﬂeet of 300+ services' alerting; ﬁxed alert ﬂooding that paged on‑call twice nightly.";
+  claim "Introduced cost dashboards (AWS/Kubernetes) saving about 12% a quarter.";
+}
+
+experience "Lattice Works" {
+  role: "Platform Engineer";
+  start: 2018-06;
+  end: 2021-01;
+  claim "Built a self-service CI/CD pipeline used by 20+ teams.";
+}
+
+experience "Open Source Maintainers Guild" {
+  role: "Volunteer maintainer";
+  kind: "leadership";
+  start: 2020;
+  end: present;
+  claim "Maintain a Helm chart (Apache-2.0) with ~2k weekly downloads.";
+}
+
+project "chartkit" {
+  group: "Open source";
+  end: present;
+  stack: ["Go", "Python"];
+  claim "Charting library with Go & Python clients; 100% unit-test coverage on the core.";
+}
+
+award "Hack Zürich: Best Infrastructure Project" {
+  date: 2023-11;
+  issuer: "Hack Zürich";
+  claim "Built a zero-downtime migration tool in 48 hours with a team of 4.";
+}
+
+education "ETH Zürich" {
+  degree: "M.Sc. Computer Science";
+  start: 2014;
+  end: 2016;
+  location: "Zürich, Switzerland";
+}

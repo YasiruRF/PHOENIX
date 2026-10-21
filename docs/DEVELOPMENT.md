@@ -12,7 +12,10 @@ encoding experiments; without it those tests skip.
 ```
 src/phoenix/
   cvml/            language: grammar, parser, semantic, ir, tailor, bridge, coverage, cli
-  cvml/render/     Document model and the PDF / DOCX / JSON / embed back ends
+  cvml/render/     Document model, format registry (engine.py), styles, and the PDF / DOCX / HTML / MD / TXT / JSON /
+                   JSON Resume / embed back ends
+  cvml/optimise.py iterative presentation search and content-selection suggestions
+  scoring/         representations (build + extract) and the score card
   generator/       synthetic profile, VariantSpec, deterministic PDF renderer
   pdfinspect/      extractors, structural inspection
   evaluation/      reference ATS, ground-truth scoring
@@ -51,9 +54,18 @@ git diff docs/RESULTS.md datasets/
 ```
 Review the generated report before committing the regenerated repro cases.
 
+## Adding a format, style or representation
+- **Format:** one function + `register_format(...)` in `render/engine.py` (example in [RENDERING.md](RENDERING.md#adding-a-format)).
+- **Style or heading set:** add to `STYLES` / `HEADING_SETS` in `render/styles.py`. Tests automatically cover every entry, and any new
+  heading must be added to the reference ATS vocabulary (`SECTION_ALIASES`) or the structure test will fail, which is the point.
+- **Representation for the lab:** add it to `REPRESENTATIONS` and implement build + extract in `scoring/representations.py`, then
+  re-run `python -m phoenix.experiments.representations` and review `docs/RESULTS_PHASE_E.md` before committing the regenerated cases.
+
 ## Conventions
 - **Never promote a claim's status.** Any code path that changes `claimed` to `verified` is a bug.
 - **No hidden content, ever.** The renderer must only draw text a human can see, and embedded data must mirror the page (enforced by `embed.py`). See `scope-and-ethics.md`.
+- **Scores must be able to fail.** Any new scoring component needs a negative-control test that injects the failure it claims to measure.
+- **The optimiser only suggests.** It must never edit the source or add content; keep the guardrail tests passing.
 - **Real data stays out of the repo.** Use `private/`. Tests and examples use synthetic data.
 - **Report limits where they bite.** If a bridge/renderer cannot carry something, say so at runtime, not just in docs.
 - Findings about the reference ATS must say so; do not generalise to real products.
@@ -63,6 +75,10 @@ Review the generated report before committing the regenerated repro cases.
 |---|---|
 | `tests/test_cvml.py` | parser, semantic rules, bridge, CLI |
 | `tests/test_tailor.py` | selection, guarantees, tamper detection, job report, view rules |
+| `tests/test_scoring.py` | score card incl. negative controls, aggregation rules, representation extractors |
+| `tests/test_engine.py` | format registry, JSON Resume schema validation, styles, heading sets, text formats |
+| `tests/test_optimise.py` | comparator, search stop rules, guardrails (source untouched, no invented keywords), CLI |
+| `tests/test_phase_e.py` | representation experiment runner and replay of `datasets/phase_e/cases.json` |
 | `tests/test_render.py` | document model, PDF/DOCX/JSON output, fit, embedding mirror rule, `cvml build` |
 | `tests/test_docs.py` | every complete ```cvml example in the docs parses |
 | `tests/test_experiments.py` | variants, failure classifier, runner, frozen repro cases |

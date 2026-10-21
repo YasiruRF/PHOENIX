@@ -114,7 +114,9 @@ They meet at one type, `CandidateProfile`.
 | `cvml/tailor.py` | View selection, ordering, decision log, job report, `verify_tailoring` | add, reword or strengthen |
 | `cvml/bridge.py` | `Profile` → lab `CandidateProfile`; reports what it cannot carry yet | |
 | `cvml/coverage.py` | Word-level transcription check against a PDF | prove equivalence |
-| `cvml/render/` | One neutral `Document`; PDF, DOCX, JSON back ends; mirror-checked embedding | draw anything a reader cannot see |
+| `cvml/render/` | One neutral `Document`; format registry with PDF, DOCX, HTML, MD, TXT, JSON, JSON Resume; styles; mirror-checked embedding | draw anything a reader cannot see |
+| `scoring/` | Build a representation, extract text like a parser, produce the readability/match score card | look at a job when computing readability |
+| `cvml/optimise.py` | Iterative presentation search; content-selection suggestions | edit the source or add content |
 | `cvml/cli.py` | `cvml` command | |
 
 ## Design decisions
@@ -129,3 +131,18 @@ They meet at one type, `CandidateProfile`.
 ## Boundaries (unchanged)
 Nothing in Phase 2 contacts an external system. The only path to one is `phoenix.external`, which requires a written
 authorisation record and synthetic-only documents ([scope-and-ethics.md](scope-and-ethics.md)).
+
+## Scoring and the optimiser
+
+```
+ Tailored view ─► Document ─► materialise(rep) ─► file ─► extract_texts (3 PDF extractors | docx | html | md | txt)
+                                                              │
+                              inspect (PDF) ─────────────────►│
+                                                              ▼
+                                         score_document ─► ScoreCard: readability + match / ideal / ceiling
+                                                              ▲
+                optimise: try Config(style, headings, font) ──┘   (and, separately, suggest hidden true content)
+```
+Readability is computed from the document alone; match needs a job and is bounded by the full source history
+([SCORING.md](SCORING.md)). The optimiser's search space is presentation only; content changes are suggestions
+([OPTIMISER.md](OPTIMISER.md)).

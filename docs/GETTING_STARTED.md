@@ -76,7 +76,22 @@ This writes `build/me-platform.pdf`, `.docx` and `.json`, and prints a structura
 the font a little (never below 8.2pt) to fit; if it still doesn't fit, it says so and you decide what to cut. Details:
 [RENDERING.md](RENDERING.md). The `build/` folder is gitignored.
 
-## 6. Check a PDF you already have
+### More formats and styles
+```bash
+cvml formats                                         # list formats, styles, heading sets
+cvml build private/me.cvml --view platform --formats pdf,docx,html,md,txt,jsonresume --style harvard --headings short
+```
+
+## 6. Score and optimise
+```bash
+cvml score    private/me.cvml --view platform --job job.json --representations pdf,docx
+cvml optimise private/me.cvml --view platform --job job.json --max-pages 2
+```
+`score` prints a **readability** score (how faithfully parsers recover your document) and a **match** figure with its
+ceilings ([SCORING.md](SCORING.md)). `optimise` searches presentation variants and suggests which of your own hidden, true
+content would raise job coverage; it never edits your file ([OPTIMISER.md](OPTIMISER.md)).
+
+## 7. Check a PDF you already have
 ```bash
 python -m phoenix.check_cv my_cv.pdf --keywords "Kubernetes,Terraform"
 python -m phoenix.run_ats  my_cv.pdf --job job.json --all-extractors
@@ -84,7 +99,7 @@ python -m phoenix.run_ats  my_cv.pdf --job job.json --all-extractors
 These show how three independent parsers read your PDF, and what the reference ATS makes of it. Treat the result as a
 diagnostic about *your file's parseability*, not a prediction of any real system's decision.
 
-## 7. Transcribing an existing CV
+## 8. Transcribing an existing CV
 ```bash
 cvml coverage private/me.cvml my_cv.pdf
 ```
@@ -92,5 +107,5 @@ Lists words in the PDF that are missing from your CVML and vice versa. Differenc
 and line-break artifacts.
 
 ## What you can't do yet
-Choose between visual templates (there is one clean single-column style), or test whether embedding JSON in a PDF changes how
-any parser reads it (phase E). See [plan.md](plan.md).
+Design free-form templates (there are four single-column presets), or learn how a real ATS will treat your CV: scores describe the
+project's own reference ATS only. See [plan.md](plan.md).
