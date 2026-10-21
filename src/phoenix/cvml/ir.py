@@ -51,6 +51,7 @@ class Claim(BaseModel):
     status: Status = Status.CLAIMED
     evidence: list[str] = []
     uses: list[str] = []
+    tags: list[str] = []
     line: int = 0
 
 
@@ -77,6 +78,8 @@ class Education(BaseModel):
 class Experience(BaseModel):
     organisation: str
     role: str
+    kind: Literal["work", "volunteer", "leadership"] = "work"
+    tags: list[str] = []
     start: PartialDate
     end: PartialDate | None = None  # None = present
     location: str | None = None
@@ -87,6 +90,8 @@ class Experience(BaseModel):
 
 class Project(BaseModel):
     name: str
+    group: str | None = None
+    tags: list[str] = []
     role: str | None = None
     start: PartialDate | None = None
     end: PartialDate | None = None
@@ -100,10 +105,12 @@ class Project(BaseModel):
 class SkillGroup(BaseModel):
     category: str
     items: list[str]
+    tags: list[str] = []
 
 
 class Award(BaseModel):
     title: str
+    tags: list[str] = []
     issuer: str | None = None
     date: PartialDate | None = None
     end: PartialDate | None = None
@@ -112,14 +119,30 @@ class Award(BaseModel):
     line: int = 0
 
 
+SECTIONS = ("summary", "education", "skills", "experience", "leadership", "projects", "awards")
+
+
+class View(BaseModel):
+    """An authored audience: which tagged content applies, plus its own headline/summary text."""
+
+    name: str
+    tags: list[str]
+    headline: str | None = None
+    summary: str | None = None
+    sections: list[str] = list(SECTIONS)
+    order: list[str] = []  # item names (prefixes) to list first, in this order
+    line: int = 0
+
+
 class Profile(BaseModel):
-    version: str = "0.1"
+    version: str = "0.2"
     person: Person
     education: list[Education] = []
     experience: list[Experience] = []
     projects: list[Project] = []
     skills: list[SkillGroup] = []
     awards: list[Award] = []
+    views: list[View] = []
 
     def all_claims(self) -> list[Claim]:
         out: list[Claim] = []

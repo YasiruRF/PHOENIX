@@ -1,5 +1,5 @@
 /*
- * CVML v0.1 -- Candidate Capability Language.
+ * CVML v0.2 -- Candidate Capability Language.
  *
  * Syntax only. Which fields a block accepts, date ordering, evidence rules, etc.
  * live in the semantic analyser (semantic.py), so syntax errors and meaning errors
@@ -11,7 +11,7 @@ document : header? block* EOF ;
 
 header   : CVML VERSION ';' ;
 
-block    : kind=(PERSON | EDUCATION | EXPERIENCE | PROJECT | SKILLS | AWARD)
+block    : kind=(PERSON | EDUCATION | EXPERIENCE | PROJECT | SKILLS | AWARD | VIEW)
            title=STRING? '{' member* '}' ;
 
 member   : field | claim ;
@@ -23,6 +23,7 @@ claim    : CLAIM text=STRING attr* ';' ;
 attr     : status=(CLAIMED | VERIFIED)
          | EVIDENCE '(' STRING (',' STRING)* ')'
          | USES '(' STRING (',' STRING)* ')'
+         | TAGGED '(' STRING (',' STRING)* ')'
          ;
 
 value    : STRING            # StringValue
@@ -38,11 +39,13 @@ EXPERIENCE : 'experience' ;
 PROJECT    : 'project' ;
 SKILLS     : 'skills' ;
 AWARD      : 'award' ;
+VIEW       : 'view' ;
 CLAIM      : 'claim' ;
 CLAIMED    : 'claimed' ;
 VERIFIED   : 'verified' ;
 EVIDENCE   : 'evidence' ;
 USES       : 'uses' ;
+TAGGED     : 'tagged' ;
 PRESENT    : 'present' ;
 
 VERSION : [0-9]+ '.' [0-9]+ ;

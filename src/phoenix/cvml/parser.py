@@ -17,7 +17,7 @@ from ._gen.CVMLParser import CVMLParser
 from ._gen.CVMLVisitor import CVMLVisitor
 from .ir import Diagnostic, PartialDate, Status
 
-SUPPORTED_VERSIONS = {"0.1"}
+SUPPORTED_VERSIONS = {"0.1", "0.2"}  # 0.1 sources are valid 0.2 sources
 
 
 @dataclass
@@ -37,6 +37,7 @@ class RawClaim:
     line: int
     col: int
     status_set: bool = False
+    tags: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -96,16 +97,18 @@ class _Builder(CVMLVisitor):
                     block.fields[name] = value
             else:
                 c = m.claim()
-                evidence, uses, status, status_set = [], [], Status.CLAIMED, False
+                evidence, uses, tags, status, status_set = [], [], [], Status.CLAIMED, False
                 for a in c.attr():
                     if a.status is not None:
                         status, status_set = Status(a.status.text), True
                     elif a.EVIDENCE():
                         evidence += [_unquote(s.getText()) for s in a.STRING()]
+                    elif a.TAGGED():
+                        tags += [_unquote(s.getText()) for s in a.STRING()]
                     else:
                         uses += [_unquote(s.getText()) for s in a.STRING()]
                 block.claims.append(RawClaim(_unquote(c.text.text), status, evidence, uses,
-                                             c.start.line, c.start.column + 1, status_set))
+                                             c.start.line, c.start.column + 1, status_set, tags))
         return block
 
     def visitStringValue(self, ctx):  # noqa: N802

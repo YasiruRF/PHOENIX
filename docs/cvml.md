@@ -1,41 +1,76 @@
-# CVML v0.1 reference
+# CVML reference (v0.2)
 
-CVML describes a candidate's history as claims backed by evidence. It is parsed with ANTLR4
-(`src/phoenix/cvml/grammar/CVML.g4`) and validated by a separate semantic analyser, so a syntax error and a
-meaning error are reported differently and precisely (`file:line:col: severity CODE message`).
+CVML describes a candidate's history as **claims backed by evidence**, plus **views** that say which content each
+audience sees. It is parsed with ANTLR4 ([grammar](../src/phoenix/cvml/grammar/CVML.g4)) and validated by a separate
+semantic analyser, so syntax errors and meaning errors are reported separately, as `file:line:col: severity CODE message`.
 
-```
-cvml 0.1;
+Version 0.1 files are valid 0.2 files. A file may start with `cvml 0.2;` (recommended) or omit the header.
 
-person { name: "Jordan Avery"; email: "j@example.com"; summary: "..."; links: ["github.com/x"]; }
+## A complete example
+```cvml
+cvml 0.2;
 
-skills "Languages" { items: ["Go", "Python"]; }
+person {
+  name: "Jordan Avery";
+  email: "jordan@example.com";
+  summary: "Engineer with five years of experience.";
+  links: ["github.com/example"];
+}
+
+view "backend" {
+  tags: ["backend"];
+  headline: "Backend Engineer";
+  summary: "Backend engineer building distributed data pipelines in Python and Go.";
+  sections: ["summary", "skills", "experience", "projects", "education"];
+  order: ["Riverline"];
+}
+
+skills "Languages" { items: ["Go", "Python"]; tags: ["backend"]; }
 
 experience "Riverline Data" {
   role: "Senior Backend Engineer";
-  start: 2022-03;  end: present;
-  stack: ["Kafka", "Go"];
-  claim "Cut p99 latency by 60%." verified evidence("https://example.com/postmortem") uses("Go");
-  claim "Designed an ingestion pipeline.";            // status defaults to claimed
+  start: 2022-03;
+  end: present;
+  stack: ["Go", "Kafka"];
+  claim "Cut p99 latency by 60%." verified evidence("https://example.com/postmortem") uses("Go") tagged("backend");
+  claim "Designed an ingestion pipeline.";
 }
+
+education "Example University" { degree: "B.Sc. Computer Science"; start: 2015; end: 2019; }
 ```
 
+## Syntax
+- **Blocks:** `kind "Title" { field: value; ... claim "..." attrs; }`. The title is a string; `person` has none.
+- **Values:** strings `"..."` (escape `\"` `\\` `\n`), dates `YYYY` or `YYYY-MM`, the word `present` (for `end`), and
+  lists of strings `["a", "b"]`.
+- **Claims:** `claim "text" [claimed|verified] [evidence("url", ...)] [uses("skill", ...)] [tagged("tag", ...)];`
+  Attributes may appear in any order.
+- **Comments:** `// line` and `/* block */`.
+
 ## Blocks and fields
-| Block | Title | Required | Optional | Claims |
+| Block | Title | Required | Optional | Claims? |
 |---|---|---|---|---|
-| `person` | – | name, email | phone, location, headline, summary, links | no |
-| `education` | institution | start | degree, end, location, notes | no |
-| `experience` | organisation | role, start | end, location, stack | yes |
-| `project` | name | – | role, start, end, link, stack, team | yes |
-| `skills` | category | items | – | no |
-| `award` | title | – | issuer, date, end, detail | yes |
+| `person` | – | `name`, `email` | `phone`, `location`, `headline`, `summary`, `links` | no |
+| `education` | institution | `start` | `degree`, `end`, `location`, `notes` | no |
+| `experience` | organisation | `role`, `start` | `end`, `location`, `stack`, `kind`, `tags` | yes |
+| `project` | name | – | `role`, `start`, `end`, `link`, `stack`, `team`, `group`, `tags` | yes |
+| `skills` | category | `items` | `tags` | no |
+| `award` | title | – | `issuer`, `date`, `end`, `detail`, `tags` | yes |
+| `view` | audience name | `tags` | `headline`, `summary`, `sections`, `order` | no |
 
-Values: `"string"`, dates `YYYY` or `YYYY-MM`, `present` (for `end`), lists of strings. Comments: `//`, `/* */`.
-Claim attributes: `claimed` \| `verified`, `evidence("...", ...)`, `uses("skill", ...)`.
+Field notes:
+- `experience.kind` is `"work"` (default), `"volunteer"` or `"leadership"`. Only two `work` entries are checked for overlap.
+- `project.group` is a free-text sub-heading (for example `"Robotics & Embedded"`) that a renderer can use.
+- `view.sections` picks and orders CV sections from `summary, education, skills, experience, leadership, projects, awards`.
+- `view.order` lists item-name **prefixes** to show first, in that order; everything else keeps source order.
 
-## The one invariant
-A claim's status comes only from the source. Nothing in the toolchain promotes `claimed` to `verified`, and
-`verified` without evidence is an error. Evidence alone does not make a claim verified.
+## Claims, status and evidence
+A claim is `claimed` unless you write `verified`. `verified` **requires** `evidence(...)`. Evidence on its own does
+**not** make a claim verified — verification is a statement you make. No tool in this repository changes a claim's status.
+
+## Audiences: tags and views
+Untagged content is shown in every view. Tagged content is shown only in views that share at least one tag.
+See [TAILORING.md](TAILORING.md).
 
 ## Diagnostics
 | Code | Severity | Meaning |
@@ -43,31 +78,50 @@ A claim's status comes only from the source. Nothing in the toolchain promotes `
 | S001 | error | syntax error |
 | E001 / E002 | error | no / more than one `person` block |
 | E003 | error | unsupported CVML version |
-| E010 / E011 | error | start after end / impossible month |
-| E020 | error | duplicate claim text |
+| E010 | error | start after end |
+| E011 | error | impossible month |
+| E020 | error | duplicate claim text that could appear together in one view |
 | E031 | error | `verified` claim without evidence |
 | E040 | error | `uses` names a skill not declared in a `skills` block |
 | E060 / E061 | error | missing required field / missing block title |
 | E070 / E071 / E072 | error | unknown field (typo catcher) / wrong value type / duplicate field |
-| E080 | error | claims in a block that cannot hold them |
-| W012 | warning | overlapping experience periods (concurrent roles are legitimate; treat as a prompt to check) |
+| E073 | error | value outside its allowed set (`kind`) |
+| E080 | error | claims inside a block that cannot hold them |
+| E090 | error | duplicate view name |
+| E092 | error | unknown section name in a view |
+| W012 | warning | two `work` experiences overlap and can appear together |
 | W032 | warning | numeric claim without evidence |
+| W093 | warning | a view tag matches no tagged content |
+| W094 | warning | tagged content no view can show |
+| W095 | warning | a view `order` entry matches nothing |
 
-## Tools
+Errors prevent a profile from loading; warnings do not.
+
+## Command line
 ```bash
-cvml check file.cvml                 # validate
-cvml dump file.cvml                  # validated IR as JSON
-cvml coverage file.cvml cv.pdf       # words in the PDF missing from the CVML, and the reverse
+cvml check    file.cvml                       # validate (exit 1 on errors)
+cvml dump     file.cvml                       # validated profile as JSON
+cvml views    file.cvml                       # list audiences
+cvml tailor   file.cvml --view NAME [--job job.json] [--explain] [--json]
+cvml coverage file.cvml cv.pdf                # words in the PDF vs the source, both directions
 ```
 `coverage` is a transcription tripwire (word sets), not proof of equivalence.
 
-## Regenerating the parser
-The generated parser is committed; Java is only needed when the grammar changes:
-`ANTLR_JAR=/path/to/antlr4-4.13.2-complete.jar scripts/gen_cvml_parser.sh` (jar version must match the
-`antlr4-python3-runtime` pin).
+## Python API
+```python
+from phoenix.cvml import load
+from phoenix.cvml.tailor import tailor, job_report
 
-## Current limits
-- Projects, awards, stacks and per-claim status are parsed and validated but not yet rendered; the
-  lab bridge (`bridge.py`) reports what it leaves out. Rendering is Phase D.
-- One profile per file. Tailored "views" (different headline, summary and selection per job) are Phase C and
-  will be designed from the overlap between two real CVs transcribed in Phase A.
+profile, diagnostics = load(open("me.cvml", encoding="utf-8").read())   # profile is None if there are errors
+result = tailor(profile, "backend")           # result.profile, result.decisions, result.sections
+```
+
+## Regenerating the parser
+The generated parser is committed; Java is needed only when the grammar changes. See
+[DEVELOPMENT.md](DEVELOPMENT.md#changing-the-grammar).
+
+## Known limits
+- Projects, awards, stacks, tags and per-claim status are validated but not yet rendered into documents (phase D).
+- One profile per file. Alternative wordings of one fact are separate, individually tagged claims; the tool does not
+  link them as "the same fact".
+- Tags are exact strings; there is no hierarchy or wildcard.

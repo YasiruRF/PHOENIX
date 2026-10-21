@@ -1,78 +1,93 @@
-# PHOENIX — ATS Reverse Engineering & Document-Level Adversarial Research
+# PHOENIX
 
-PHOENIX is a research framework for studying how Applicant Tracking Systems (ATS)
-parse, classify, and evaluate candidate documents, and for finding **reproducible**
-failure modes in that pipeline using controlled, synthetic test documents.
+**Build CVs from one evidence-backed source, tailor them per audience, and test how automated parsers actually read them.**
 
-> Status: milestones 1-4 complete; milestone 5 framework built but no external system tested; release package prepared. See [docs/plan.md](docs/plan.md) and [docs/RESULTS.md](docs/RESULTS.md).
+PHOENIX has two halves that share one codebase:
 
-## Goals
+| Half | What it is | Who it's for |
+|---|---|---|
+| **CVML** | A small language for describing your history as *claims with evidence*, plus a validator and a tailoring engine that selects what each audience sees. | Candidates who want one accurate source of truth and several tailored CVs. |
+| **The lab** | A research framework: a transparent reference ATS, a deterministic synthetic-CV generator, and a differential experiment runner that records where parsing, classification and scoring go wrong. | Anyone studying document-parsing reliability. |
 
-- Detect discrepancies between what a human sees in a PDF and what parsers extract.
-- Measure evaluation sensitivity to meaning-preserving changes (formatting, order, wording, encoding).
-- Separate **parsing** errors from **classification** errors from **evaluation** errors.
-- Produce a repeatable test case for every confirmed failure.
+CVML output is checked by the lab, so a CV can be built and then tested for what a parser actually extracts.
 
-## Non-goals
+> **What PHOENIX is not.** It does not trick, defeat or manipulate hiring systems, hide text, stuff keywords, or invent
+> claims. Tailoring can only *select and order* what you wrote; every claim keeps its `claimed`/`verified` status.
+> All lab findings are about the project's own reference ATS, not any commercial product.
+> See [docs/scope-and-ethics.md](docs/scope-and-ethics.md) — these boundaries are binding.
 
-- Manipulating real employers' screening systems or real applications.
-- Embedding executable/active content in CVs submitted to production systems.
-- Claiming knowledge of a proprietary ranking algorithm from a single score.
+## Status
 
-See [docs/scope-and-ethics.md](docs/scope-and-ethics.md) — these boundaries are binding.
+| Area | State |
+|---|---|
+| Lab (milestones 1–4) | Done: 72 experiments, failure taxonomy, 24 frozen repro cases. See [docs/RESULTS.md](docs/RESULTS.md). |
+| External-system testing (milestone 5) | Permission gate built; **nothing external has been tested** and `authorisations/` is empty. |
+| CVML language + validator (phases A–B) | Done. |
+| Tailoring (phase C) | Done: views, audience tags, ordering, job-coverage report. |
+| PDF/DOCX/JSON output from CVML (phase D) | Not started. Projects, awards and stacks are validated but not yet rendered. |
+| Lab ↔ CVML experiments (phase E), UI/API (phase F) | Not started. |
+| Frontend | **None yet.** Everything is a CLI/Python library today. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). |
 
-## Documentation
-
-| Doc | Purpose |
-| --- | --- |
-| [docs/architecture.md](docs/architecture.md) | Components and data flow |
-| [docs/methodology.md](docs/methodology.md) | Experimental pipeline and test families |
-| [docs/data-model.md](docs/data-model.md) | Experiment record schema and storage |
-| [docs/plan.md](docs/plan.md) | Milestones, status, exit criteria |
-| [docs/RESULTS.md](docs/RESULTS.md) | Generated experiment results |
-| [docs/REPRODUCING.md](docs/REPRODUCING.md) | How to reproduce everything |
-| [docs/scope-and-ethics.md](docs/scope-and-ethics.md) | Scope, authorisation, data handling |
-| [docs/adr/](docs/adr/) | Architecture decision records |
-
-## Planned stack
-
-Python · PyMuPDF / pypdf · ReportLab · Pydantic · SQLite · pandas / scikit-learn · FastAPI · Next.js · pytest.
-A modular monolith with a local database; no microservices for the prototype.
+Details and exit criteria: [docs/plan.md](docs/plan.md).
 
 ## Quickstart
 
 ```bash
 pip install -e ".[dev]"
-pytest -q
+python -m pytest -q                                   # 100+ tests
 
-python -m phoenix.check_cv path/to/your_cv.pdf --keywords "Python,Kubernetes,Terraform"
+# CVML: validate, list audiences, tailor
+cvml check  examples/cvml/jordan_views.cvml
+cvml views  examples/cvml/jordan_views.cvml
+cvml tailor examples/cvml/jordan_views.cvml --view platform --explain
+
+# Lab: how does a parser read a PDF?
+python -m phoenix.check_cv path/to/cv.pdf --keywords "Python,Go"
+python -m phoenix.run_ats  path/to/cv.pdf --job examples/jobs/software_engineer.json --all-extractors
 ```
 
-`check_cv` reports (a) whether the PDF's structure will parse reliably across independent
-extractors, with specific blockers/warnings (image-only pages, symbol fonts, form fields,
-reading-order disagreement), and (b) truthful keyword coverage against a job posting's terms,
-checked only against text actually present in your CV. It never injects, hides, or fabricates
-keywords — see [docs/scope-and-ethics.md](docs/scope-and-ethics.md).
+New here? Start with [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
 
-`phoenix.generator` can render one candidate profile as a single-column (recommended) or
-two-column (common failure mode) PDF from the same underlying claims, for differential testing.
+## How the pieces fit
 
-## Reference ATS (Milestone 2)
-
-```bash
-python -m phoenix.run_ats cv.pdf --job examples/jobs/software_engineer.json --all-extractors
+```
+ your.cvml ──► parse + validate ──► Profile (claims, evidence, views)
+                                       │
+                          tailor(view) │  select + order only; verified against the source
+                                       ▼
+                               Tailored profile ──► [phase D: PDF / DOCX / JSON]
+                                       │
+                                       ▼
+        lab: render → extract (3 parsers) → classify → score → compare → failure report
 ```
 
-Prints each stage (parse, classify, evaluate) separately and compares scores across extractors.
-Job spec: `{"title": "...", "required": [...], "preferred": [...]}`. Scores reflect keywords
-actually present in the CV text; a result is a diagnostic, not a prediction for any real ATS.
+## Documentation
 
-## Experiments (Milestones 3-4)
+| Doc | Read it to… |
+|---|---|
+| [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) | write your first CVML file and tailor it |
+| [docs/cvml.md](docs/cvml.md) | look up the language: blocks, fields, diagnostics, CLI |
+| [docs/TAILORING.md](docs/TAILORING.md) | understand exactly what tailoring does and guarantees |
+| [docs/architecture.md](docs/architecture.md) | see components and data flow |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | tech stack, frontend status, how hosting would work |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | set up, test, extend, regenerate the parser |
+| [docs/methodology.md](docs/methodology.md), [docs/data-model.md](docs/data-model.md) | lab method and records |
+| [docs/RESULTS.md](docs/RESULTS.md), [docs/REPRODUCING.md](docs/REPRODUCING.md) | lab results and how to reproduce them |
+| [docs/plan.md](docs/plan.md) | milestones, phases, status |
+| [docs/scope-and-ethics.md](docs/scope-and-ethics.md), [authorisations/README.md](authorisations/README.md) | boundaries and the permission gate |
+| [docs/adr/](docs/adr/) | architecture decision records |
 
-```bash
-python -m phoenix.experiments.battery    # runs the battery, rewrites docs/RESULTS.md, datasets/
-python -m pytest -q                      # includes replay of frozen repro cases
-```
+## Tech stack
 
-External systems can only be contacted through `phoenix.external`, which requires a written-permission
-record in `authorisations/` and refuses non-synthetic documents. See [authorisations/README.md](authorisations/README.md).
+Python (tested on 3.13; declared ≥3.10) · ANTLR4 4.13.2 for the grammar (Java only when regenerating the parser) ·
+Pydantic · PyMuPDF, pypdf, pdfminer.six · ReportLab · SQLite · pytest.
+No web server, no database server, no frontend yet. Details: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Privacy
+
+Your real CV data belongs in `private/` (gitignored) or outside the repo. Committed examples are synthetic.
+The CLI works entirely locally and sends nothing anywhere.
+
+## Licence
+
+None chosen yet; until one is added, all rights are reserved by the author.

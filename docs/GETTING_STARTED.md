@@ -1,0 +1,88 @@
+# Getting started
+
+This walks you from nothing to a validated, tailored profile in about ten minutes. Everything runs locally.
+
+## 1. Install
+```bash
+git clone <your repo URL> && cd <repo>
+pip install -e ".[dev]"
+python -m pytest -q        # optional sanity check
+cvml --help
+```
+Requires Python 3.10+ (developed and tested on 3.13). Java is **not** needed unless you change the grammar.
+
+## 2. Write a CVML file
+Create `private/me.cvml` (`private/` is gitignored, so personal data stays out of the repo):
+
+```cvml
+cvml 0.2;
+
+person {
+  name: "Sam Rivera";
+  email: "sam@example.com";
+  summary: "Engineer with five years of experience.";
+}
+
+view "backend"  { tags: ["backend"];  headline: "Backend Engineer";  summary: "Backend engineer building data pipelines in Go."; }
+view "platform" { tags: ["platform"]; headline: "Platform Engineer"; summary: "Platform engineer focused on Kubernetes and Terraform."; }
+
+skills "Languages"      { items: ["Go", "Python"]; tags: ["backend"]; }
+skills "Infrastructure" { items: ["Kubernetes", "Terraform"]; tags: ["platform"]; }
+
+experience "Acme Corp" {
+  role: "Software Engineer";
+  start: 2021-03;
+  end: present;
+  claim "Built an ingestion service in Go handling 10M events a day." claimed evidence("https://example.com/design-doc") tagged("backend");
+  claim "Moved infrastructure to Terraform." tagged("platform");
+}
+```
+
+Rules of thumb:
+- **Untagged content appears in every view.** Tagged content appears only in views that share a tag.
+- Every claim is `claimed` unless you mark it `verified` *and* give `evidence(...)`.
+- A different wording of the same fact for another audience is a separate claim with its own `tagged(...)`.
+
+## 3. Validate
+```bash
+cvml check private/me.cvml
+```
+Output looks like `file:line:col: severity CODE message`. Errors stop you; warnings are prompts to look
+(for example, a numeric claim with no evidence). Codes are listed in [cvml.md](cvml.md#diagnostics).
+
+## 4. Tailor
+```bash
+cvml views  private/me.cvml
+cvml tailor private/me.cvml --view platform --explain
+```
+`--explain` prints every include/omit/override/reorder decision with its reason.
+
+Add a job spec to see how well the view covers a role (`job.json`):
+```json
+{"title": "Platform Engineer", "required": ["Kubernetes", "Terraform"], "preferred": ["Go"]}
+```
+```bash
+cvml tailor private/me.cvml --view platform --job job.json
+```
+The report has three parts: keywords **covered** by this view; **available but omitted** (true content in your source
+that this view hides — you decide whether to tag it for this view); and **not in your history at all** (do not add these
+unless they are true and you can evidence them).
+
+## 5. Check a PDF you already have
+```bash
+python -m phoenix.check_cv my_cv.pdf --keywords "Kubernetes,Terraform"
+python -m phoenix.run_ats  my_cv.pdf --job job.json --all-extractors
+```
+These show how three independent parsers read your PDF, and what the reference ATS makes of it. Treat the result as a
+diagnostic about *your file's parseability*, not a prediction of any real system's decision.
+
+## 6. Transcribing an existing CV
+```bash
+cvml coverage private/me.cvml my_cv.pdf
+```
+Lists words in the PDF that are missing from your CVML and vice versa. Differences should be only headings, month names
+and line-break artifacts.
+
+## What you can't do yet
+Generate the final PDF/DOCX from CVML (phase D). Until then, use the tailored output (`--json`) as the source for
+your document tool of choice. See [plan.md](plan.md).

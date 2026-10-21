@@ -10,40 +10,45 @@ else:
 
 def serializedATN():
     return [
-        4,1,29,106,2,0,7,0,2,1,7,1,2,2,7,2,2,3,7,3,2,4,7,4,2,5,7,5,2,6,7,
+        4,1,31,117,2,0,7,0,2,1,7,1,2,2,7,2,2,3,7,3,2,4,7,4,2,5,7,5,2,6,7,
         6,2,7,7,7,1,0,3,0,18,8,0,1,0,5,0,21,8,0,10,0,12,0,24,9,0,1,0,1,0,
         1,1,1,1,1,1,1,1,1,2,1,2,3,2,34,8,2,1,2,1,2,5,2,38,8,2,10,2,12,2,
         41,9,2,1,2,1,2,1,3,1,3,3,3,47,8,3,1,4,1,4,1,4,1,4,1,4,1,5,1,5,1,
         5,5,5,57,8,5,10,5,12,5,60,9,5,1,5,1,5,1,6,1,6,1,6,1,6,1,6,1,6,5,
         6,70,8,6,10,6,12,6,73,9,6,1,6,1,6,1,6,1,6,1,6,1,6,5,6,81,8,6,10,
-        6,12,6,84,9,6,1,6,3,6,87,8,6,1,7,1,7,1,7,1,7,1,7,1,7,1,7,5,7,96,
-        8,7,10,7,12,7,99,9,7,3,7,101,8,7,1,7,3,7,104,8,7,1,7,0,0,8,0,2,4,
-        6,8,10,12,14,0,2,1,0,11,16,1,0,18,19,112,0,17,1,0,0,0,2,27,1,0,0,
-        0,4,31,1,0,0,0,6,46,1,0,0,0,8,48,1,0,0,0,10,53,1,0,0,0,12,86,1,0,
-        0,0,14,103,1,0,0,0,16,18,3,2,1,0,17,16,1,0,0,0,17,18,1,0,0,0,18,
-        22,1,0,0,0,19,21,3,4,2,0,20,19,1,0,0,0,21,24,1,0,0,0,22,20,1,0,0,
-        0,22,23,1,0,0,0,23,25,1,0,0,0,24,22,1,0,0,0,25,26,5,0,0,1,26,1,1,
-        0,0,0,27,28,5,10,0,0,28,29,5,23,0,0,29,30,5,1,0,0,30,3,1,0,0,0,31,
-        33,7,0,0,0,32,34,5,26,0,0,33,32,1,0,0,0,33,34,1,0,0,0,34,35,1,0,
-        0,0,35,39,5,2,0,0,36,38,3,6,3,0,37,36,1,0,0,0,38,41,1,0,0,0,39,37,
-        1,0,0,0,39,40,1,0,0,0,40,42,1,0,0,0,41,39,1,0,0,0,42,43,5,3,0,0,
-        43,5,1,0,0,0,44,47,3,8,4,0,45,47,3,10,5,0,46,44,1,0,0,0,46,45,1,
-        0,0,0,47,7,1,0,0,0,48,49,5,25,0,0,49,50,5,4,0,0,50,51,3,14,7,0,51,
-        52,5,1,0,0,52,9,1,0,0,0,53,54,5,17,0,0,54,58,5,26,0,0,55,57,3,12,
-        6,0,56,55,1,0,0,0,57,60,1,0,0,0,58,56,1,0,0,0,58,59,1,0,0,0,59,61,
-        1,0,0,0,60,58,1,0,0,0,61,62,5,1,0,0,62,11,1,0,0,0,63,87,7,1,0,0,
-        64,65,5,20,0,0,65,66,5,5,0,0,66,71,5,26,0,0,67,68,5,6,0,0,68,70,
-        5,26,0,0,69,67,1,0,0,0,70,73,1,0,0,0,71,69,1,0,0,0,71,72,1,0,0,0,
-        72,74,1,0,0,0,73,71,1,0,0,0,74,87,5,7,0,0,75,76,5,21,0,0,76,77,5,
-        5,0,0,77,82,5,26,0,0,78,79,5,6,0,0,79,81,5,26,0,0,80,78,1,0,0,0,
-        81,84,1,0,0,0,82,80,1,0,0,0,82,83,1,0,0,0,83,85,1,0,0,0,84,82,1,
-        0,0,0,85,87,5,7,0,0,86,63,1,0,0,0,86,64,1,0,0,0,86,75,1,0,0,0,87,
-        13,1,0,0,0,88,104,5,26,0,0,89,104,5,24,0,0,90,104,5,22,0,0,91,100,
-        5,8,0,0,92,97,5,26,0,0,93,94,5,6,0,0,94,96,5,26,0,0,95,93,1,0,0,
-        0,96,99,1,0,0,0,97,95,1,0,0,0,97,98,1,0,0,0,98,101,1,0,0,0,99,97,
-        1,0,0,0,100,92,1,0,0,0,100,101,1,0,0,0,101,102,1,0,0,0,102,104,5,
-        9,0,0,103,88,1,0,0,0,103,89,1,0,0,0,103,90,1,0,0,0,103,91,1,0,0,
-        0,104,15,1,0,0,0,12,17,22,33,39,46,58,71,82,86,97,100,103
+        6,12,6,84,9,6,1,6,1,6,1,6,1,6,1,6,1,6,5,6,92,8,6,10,6,12,6,95,9,
+        6,1,6,3,6,98,8,6,1,7,1,7,1,7,1,7,1,7,1,7,1,7,5,7,107,8,7,10,7,12,
+        7,110,9,7,3,7,112,8,7,1,7,3,7,115,8,7,1,7,0,0,8,0,2,4,6,8,10,12,
+        14,0,2,1,0,11,17,1,0,19,20,125,0,17,1,0,0,0,2,27,1,0,0,0,4,31,1,
+        0,0,0,6,46,1,0,0,0,8,48,1,0,0,0,10,53,1,0,0,0,12,97,1,0,0,0,14,114,
+        1,0,0,0,16,18,3,2,1,0,17,16,1,0,0,0,17,18,1,0,0,0,18,22,1,0,0,0,
+        19,21,3,4,2,0,20,19,1,0,0,0,21,24,1,0,0,0,22,20,1,0,0,0,22,23,1,
+        0,0,0,23,25,1,0,0,0,24,22,1,0,0,0,25,26,5,0,0,1,26,1,1,0,0,0,27,
+        28,5,10,0,0,28,29,5,25,0,0,29,30,5,1,0,0,30,3,1,0,0,0,31,33,7,0,
+        0,0,32,34,5,28,0,0,33,32,1,0,0,0,33,34,1,0,0,0,34,35,1,0,0,0,35,
+        39,5,2,0,0,36,38,3,6,3,0,37,36,1,0,0,0,38,41,1,0,0,0,39,37,1,0,0,
+        0,39,40,1,0,0,0,40,42,1,0,0,0,41,39,1,0,0,0,42,43,5,3,0,0,43,5,1,
+        0,0,0,44,47,3,8,4,0,45,47,3,10,5,0,46,44,1,0,0,0,46,45,1,0,0,0,47,
+        7,1,0,0,0,48,49,5,27,0,0,49,50,5,4,0,0,50,51,3,14,7,0,51,52,5,1,
+        0,0,52,9,1,0,0,0,53,54,5,18,0,0,54,58,5,28,0,0,55,57,3,12,6,0,56,
+        55,1,0,0,0,57,60,1,0,0,0,58,56,1,0,0,0,58,59,1,0,0,0,59,61,1,0,0,
+        0,60,58,1,0,0,0,61,62,5,1,0,0,62,11,1,0,0,0,63,98,7,1,0,0,64,65,
+        5,21,0,0,65,66,5,5,0,0,66,71,5,28,0,0,67,68,5,6,0,0,68,70,5,28,0,
+        0,69,67,1,0,0,0,70,73,1,0,0,0,71,69,1,0,0,0,71,72,1,0,0,0,72,74,
+        1,0,0,0,73,71,1,0,0,0,74,98,5,7,0,0,75,76,5,22,0,0,76,77,5,5,0,0,
+        77,82,5,28,0,0,78,79,5,6,0,0,79,81,5,28,0,0,80,78,1,0,0,0,81,84,
+        1,0,0,0,82,80,1,0,0,0,82,83,1,0,0,0,83,85,1,0,0,0,84,82,1,0,0,0,
+        85,98,5,7,0,0,86,87,5,23,0,0,87,88,5,5,0,0,88,93,5,28,0,0,89,90,
+        5,6,0,0,90,92,5,28,0,0,91,89,1,0,0,0,92,95,1,0,0,0,93,91,1,0,0,0,
+        93,94,1,0,0,0,94,96,1,0,0,0,95,93,1,0,0,0,96,98,5,7,0,0,97,63,1,
+        0,0,0,97,64,1,0,0,0,97,75,1,0,0,0,97,86,1,0,0,0,98,13,1,0,0,0,99,
+        115,5,28,0,0,100,115,5,26,0,0,101,115,5,24,0,0,102,111,5,8,0,0,103,
+        108,5,28,0,0,104,105,5,6,0,0,105,107,5,28,0,0,106,104,1,0,0,0,107,
+        110,1,0,0,0,108,106,1,0,0,0,108,109,1,0,0,0,109,112,1,0,0,0,110,
+        108,1,0,0,0,111,103,1,0,0,0,111,112,1,0,0,0,112,113,1,0,0,0,113,
+        115,5,9,0,0,114,99,1,0,0,0,114,100,1,0,0,0,114,101,1,0,0,0,114,102,
+        1,0,0,0,115,15,1,0,0,0,13,17,22,33,39,46,58,71,82,93,97,108,111,
+        114
     ]
 
 class CVMLParser ( Parser ):
@@ -59,16 +64,16 @@ class CVMLParser ( Parser ):
     literalNames = [ "<INVALID>", "';'", "'{'", "'}'", "':'", "'('", "','", 
                      "')'", "'['", "']'", "'cvml'", "'person'", "'education'", 
                      "'experience'", "'project'", "'skills'", "'award'", 
-                     "'claim'", "'claimed'", "'verified'", "'evidence'", 
-                     "'uses'", "'present'" ]
+                     "'view'", "'claim'", "'claimed'", "'verified'", "'evidence'", 
+                     "'uses'", "'tagged'", "'present'" ]
 
     symbolicNames = [ "<INVALID>", "<INVALID>", "<INVALID>", "<INVALID>", 
                       "<INVALID>", "<INVALID>", "<INVALID>", "<INVALID>", 
                       "<INVALID>", "<INVALID>", "CVML", "PERSON", "EDUCATION", 
-                      "EXPERIENCE", "PROJECT", "SKILLS", "AWARD", "CLAIM", 
-                      "CLAIMED", "VERIFIED", "EVIDENCE", "USES", "PRESENT", 
-                      "VERSION", "DATE", "IDENT", "STRING", "LINE_COMMENT", 
-                      "BLOCK_COMMENT", "WS" ]
+                      "EXPERIENCE", "PROJECT", "SKILLS", "AWARD", "VIEW", 
+                      "CLAIM", "CLAIMED", "VERIFIED", "EVIDENCE", "USES", 
+                      "TAGGED", "PRESENT", "VERSION", "DATE", "IDENT", "STRING", 
+                      "LINE_COMMENT", "BLOCK_COMMENT", "WS" ]
 
     RULE_document = 0
     RULE_header = 1
@@ -99,19 +104,21 @@ class CVMLParser ( Parser ):
     PROJECT=14
     SKILLS=15
     AWARD=16
-    CLAIM=17
-    CLAIMED=18
-    VERIFIED=19
-    EVIDENCE=20
-    USES=21
-    PRESENT=22
-    VERSION=23
-    DATE=24
-    IDENT=25
-    STRING=26
-    LINE_COMMENT=27
-    BLOCK_COMMENT=28
-    WS=29
+    VIEW=17
+    CLAIM=18
+    CLAIMED=19
+    VERIFIED=20
+    EVIDENCE=21
+    USES=22
+    TAGGED=23
+    PRESENT=24
+    VERSION=25
+    DATE=26
+    IDENT=27
+    STRING=28
+    LINE_COMMENT=29
+    BLOCK_COMMENT=30
+    WS=31
 
     def __init__(self, input:TokenStream, output:TextIO = sys.stdout):
         super().__init__(input, output)
@@ -173,7 +180,7 @@ class CVMLParser ( Parser ):
             self.state = 22
             self._errHandler.sync(self)
             _la = self._input.LA(1)
-            while (((_la) & ~0x3f) == 0 and ((1 << _la) & 129024) != 0):
+            while (((_la) & ~0x3f) == 0 and ((1 << _la) & 260096) != 0):
                 self.state = 19
                 self.block()
                 self.state = 24
@@ -264,6 +271,9 @@ class CVMLParser ( Parser ):
         def AWARD(self):
             return self.getToken(CVMLParser.AWARD, 0)
 
+        def VIEW(self):
+            return self.getToken(CVMLParser.VIEW, 0)
+
         def member(self, i:int=None):
             if i is None:
                 return self.getTypedRuleContexts(CVMLParser.MemberContext)
@@ -296,7 +306,7 @@ class CVMLParser ( Parser ):
             self.state = 31
             localctx.kind = self._input.LT(1)
             _la = self._input.LA(1)
-            if not((((_la) & ~0x3f) == 0 and ((1 << _la) & 129024) != 0)):
+            if not((((_la) & ~0x3f) == 0 and ((1 << _la) & 260096) != 0)):
                 localctx.kind = self._errHandler.recoverInline(self)
             else:
                 self._errHandler.reportMatch(self)
@@ -304,7 +314,7 @@ class CVMLParser ( Parser ):
             self.state = 33
             self._errHandler.sync(self)
             _la = self._input.LA(1)
-            if _la==26:
+            if _la==28:
                 self.state = 32
                 localctx.title = self.match(CVMLParser.STRING)
 
@@ -314,7 +324,7 @@ class CVMLParser ( Parser ):
             self.state = 39
             self._errHandler.sync(self)
             _la = self._input.LA(1)
-            while _la==17 or _la==25:
+            while _la==18 or _la==27:
                 self.state = 36
                 self.member()
                 self.state = 41
@@ -367,12 +377,12 @@ class CVMLParser ( Parser ):
             self.state = 46
             self._errHandler.sync(self)
             token = self._input.LA(1)
-            if token in [25]:
+            if token in [27]:
                 self.enterOuterAlt(localctx, 1)
                 self.state = 44
                 self.field()
                 pass
-            elif token in [17]:
+            elif token in [18]:
                 self.enterOuterAlt(localctx, 2)
                 self.state = 45
                 self.claim()
@@ -486,7 +496,7 @@ class CVMLParser ( Parser ):
             self.state = 58
             self._errHandler.sync(self)
             _la = self._input.LA(1)
-            while (((_la) & ~0x3f) == 0 and ((1 << _la) & 3932160) != 0):
+            while (((_la) & ~0x3f) == 0 and ((1 << _la) & 16252928) != 0):
                 self.state = 55
                 self.attr()
                 self.state = 60
@@ -530,6 +540,9 @@ class CVMLParser ( Parser ):
         def USES(self):
             return self.getToken(CVMLParser.USES, 0)
 
+        def TAGGED(self):
+            return self.getToken(CVMLParser.TAGGED, 0)
+
         def getRuleIndex(self):
             return CVMLParser.RULE_attr
 
@@ -548,21 +561,21 @@ class CVMLParser ( Parser ):
         self.enterRule(localctx, 12, self.RULE_attr)
         self._la = 0 # Token type
         try:
-            self.state = 86
+            self.state = 97
             self._errHandler.sync(self)
             token = self._input.LA(1)
-            if token in [18, 19]:
+            if token in [19, 20]:
                 self.enterOuterAlt(localctx, 1)
                 self.state = 63
                 localctx.status = self._input.LT(1)
                 _la = self._input.LA(1)
-                if not(_la==18 or _la==19):
+                if not(_la==19 or _la==20):
                     localctx.status = self._errHandler.recoverInline(self)
                 else:
                     self._errHandler.reportMatch(self)
                     self.consume()
                 pass
-            elif token in [20]:
+            elif token in [21]:
                 self.enterOuterAlt(localctx, 2)
                 self.state = 64
                 self.match(CVMLParser.EVIDENCE)
@@ -585,7 +598,7 @@ class CVMLParser ( Parser ):
                 self.state = 74
                 self.match(CVMLParser.T__6)
                 pass
-            elif token in [21]:
+            elif token in [22]:
                 self.enterOuterAlt(localctx, 3)
                 self.state = 75
                 self.match(CVMLParser.USES)
@@ -606,6 +619,29 @@ class CVMLParser ( Parser ):
                     _la = self._input.LA(1)
 
                 self.state = 85
+                self.match(CVMLParser.T__6)
+                pass
+            elif token in [23]:
+                self.enterOuterAlt(localctx, 4)
+                self.state = 86
+                self.match(CVMLParser.TAGGED)
+                self.state = 87
+                self.match(CVMLParser.T__4)
+                self.state = 88
+                self.match(CVMLParser.STRING)
+                self.state = 93
+                self._errHandler.sync(self)
+                _la = self._input.LA(1)
+                while _la==6:
+                    self.state = 89
+                    self.match(CVMLParser.T__5)
+                    self.state = 90
+                    self.match(CVMLParser.STRING)
+                    self.state = 95
+                    self._errHandler.sync(self)
+                    _la = self._input.LA(1)
+
+                self.state = 96
                 self.match(CVMLParser.T__6)
                 pass
             else:
@@ -711,53 +747,53 @@ class CVMLParser ( Parser ):
         self.enterRule(localctx, 14, self.RULE_value)
         self._la = 0 # Token type
         try:
-            self.state = 103
+            self.state = 114
             self._errHandler.sync(self)
             token = self._input.LA(1)
-            if token in [26]:
+            if token in [28]:
                 localctx = CVMLParser.StringValueContext(self, localctx)
                 self.enterOuterAlt(localctx, 1)
-                self.state = 88
+                self.state = 99
                 self.match(CVMLParser.STRING)
                 pass
-            elif token in [24]:
+            elif token in [26]:
                 localctx = CVMLParser.DateValueContext(self, localctx)
                 self.enterOuterAlt(localctx, 2)
-                self.state = 89
+                self.state = 100
                 self.match(CVMLParser.DATE)
                 pass
-            elif token in [22]:
+            elif token in [24]:
                 localctx = CVMLParser.PresentValueContext(self, localctx)
                 self.enterOuterAlt(localctx, 3)
-                self.state = 90
+                self.state = 101
                 self.match(CVMLParser.PRESENT)
                 pass
             elif token in [8]:
                 localctx = CVMLParser.ListValueContext(self, localctx)
                 self.enterOuterAlt(localctx, 4)
-                self.state = 91
+                self.state = 102
                 self.match(CVMLParser.T__7)
-                self.state = 100
+                self.state = 111
                 self._errHandler.sync(self)
                 _la = self._input.LA(1)
-                if _la==26:
-                    self.state = 92
+                if _la==28:
+                    self.state = 103
                     self.match(CVMLParser.STRING)
-                    self.state = 97
+                    self.state = 108
                     self._errHandler.sync(self)
                     _la = self._input.LA(1)
                     while _la==6:
-                        self.state = 93
+                        self.state = 104
                         self.match(CVMLParser.T__5)
-                        self.state = 94
+                        self.state = 105
                         self.match(CVMLParser.STRING)
-                        self.state = 99
+                        self.state = 110
                         self._errHandler.sync(self)
                         _la = self._input.LA(1)
 
 
 
-                self.state = 102
+                self.state = 113
                 self.match(CVMLParser.T__8)
                 pass
             else:

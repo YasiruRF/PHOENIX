@@ -81,3 +81,50 @@ tests/
 datasets/        synthetic only
 experiments/     configs and recorded results
 ```
+
+---
+
+# Phase 2: CVML and the unified engine
+
+The lab (above) answers *"how do parsers read a document?"*. CVML answers *"what should the document say, and for whom?"*.
+They meet at one type, `CandidateProfile`.
+
+```
+                 your.cvml
+                     │  antlr4 grammar (syntax only)
+                     ▼
+              parser.py ──► RawDocument (blocks, fields, claims with line/col)
+                     │  semantic.py (meaning: required fields, dates, evidence, tags, views)
+                     ▼
+               ir.py  Profile ── claims carry claimed/verified + evidence + tags
+                     │
+          tailor.py  │  select + order for a view; verify_tailoring() gates the result
+                     ▼
+              Tailored profile ─┬─► bridge.py ─► CandidateProfile ─► lab (render, extract, score, compare)
+                                └─► [phase D] PDF / DOCX / JSON
+```
+
+## Module map
+| Module | Responsibility | Does not |
+|---|---|---|
+| `cvml/grammar/CVML.g4`, `_gen/` | Tokens and syntax. Generated code is committed. | check meaning |
+| `cvml/parser.py` | Parse tree → raw blocks; syntax errors with line/col | validate fields |
+| `cvml/semantic.py` | Field specs, types, dates, evidence, tag hygiene, duplicate scope | change content |
+| `cvml/ir.py` | Typed model (Pydantic): `Profile`, `Claim`, `View`, … | |
+| `cvml/tailor.py` | View selection, ordering, decision log, job report, `verify_tailoring` | add, reword or strengthen |
+| `cvml/bridge.py` | `Profile` → lab `CandidateProfile`; reports what it cannot carry yet | |
+| `cvml/coverage.py` | Word-level transcription check against a PDF | prove equivalence |
+| `cvml/cli.py` | `cvml` command | |
+
+## Design decisions
+1. **Syntax and semantics are separate.** Adding fields (`stack`, `team`, `kind`, `group`, `order`) while transcribing real
+   CVs changed only `semantic.py`/`ir.py`; the grammar changed only for genuinely new constructs (`view`, `tagged`).
+2. **Status is data, not inference.** `claimed`/`verified` is copied from source; nothing derives it.
+3. **Verify instead of trust.** Tailoring checks its own output against the source on every call.
+4. **Explain everything.** Each omission and override has a logged reason.
+5. **Lossy bridge, loudly.** The lab model lacks projects/awards, so `dropped_items()` lists what is left out until phase D.
+6. **Scope-aware duplicate detection.** Repeating a sentence is only an error if both copies can appear in one view.
+
+## Boundaries (unchanged)
+Nothing in Phase 2 contacts an external system. The only path to one is `phoenix.external`, which requires a written
+authorisation record and synthetic-only documents ([scope-and-ethics.md](scope-and-ethics.md)).

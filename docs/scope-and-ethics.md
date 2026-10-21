@@ -17,3 +17,10 @@ before any request is made. Coordinated disclosure to vendors for confirmed defe
 
 ## Success is measured by
 Reproduced failures and evidence quality — not by whether a document "beats" a system.
+
+## CVML integrity rules
+- A claim is `claimed` unless the author marks it `verified` with evidence. No tool upgrades status.
+- Tailoring selects and orders; it never adds, rewords or strengthens a claim, and verifies this on every call.
+- Job reports separate content you already have from keywords you do not. Keywords absent from your history are reported,
+  never inserted.
+- Output must contain only text a human reader can see. No hidden or machine-only content.

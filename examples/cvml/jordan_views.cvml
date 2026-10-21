@@ -1,0 +1,64 @@
+// Synthetic example with two audiences. Untagged content appears in every view; tagged content only in views
+// that share a tag. Alternative wordings of one fact are separate claims, each tagged for its audience.
+cvml 0.2;
+
+person {
+  name: "Jordan Avery";
+  email: "jordan.avery@example.com";
+  phone: "+1-555-0100";
+  summary: "Engineer with 5 years of experience.";
+}
+
+view "backend" {
+  tags: ["backend"];
+  headline: "Backend Engineer";
+  summary: "Backend engineer with 5 years building distributed data pipelines in Python and Go.";
+  sections: ["summary", "skills", "experience", "projects", "education"];
+}
+
+view "platform" {
+  tags: ["platform"];
+  headline: "Platform / Infrastructure Engineer";
+  summary: "Platform engineer focused on Kubernetes, Terraform and reliability.";
+}
+
+skills "Languages" { items: ["Python", "Go"]; tags: ["backend"]; }
+skills "Infrastructure" { items: ["Kubernetes", "Terraform", "AWS"]; tags: ["platform"]; }
+skills "Data" { items: ["PostgreSQL", "Kafka"]; }
+
+experience "Riverline Data" {
+  role: "Senior Backend Engineer";
+  start: 2022-03;
+  end: present;
+  stack: ["Go", "Kafka", "Terraform"];
+  claim "Designed a Kafka-based ingestion pipeline processing 40M events/day." tagged("backend");
+  claim "Migrated a monolith's billing module to a Go microservice, cutting p99 latency by 60%." tagged("backend");
+  claim "Introduced Terraform-managed infrastructure across 3 AWS accounts." tagged("platform");
+  claim "Reduced on-call pages by standardising alerts across services." tagged("platform", "backend");
+}
+
+experience "Lattice Works" {
+  role: "Backend Engineer";
+  start: 2019-06;
+  end: 2022-02;
+  claim "Built REST and gRPC APIs in Python for an internal analytics platform." tagged("backend");
+}
+
+experience "Open Source Maintainers Guild" {
+  role: "Volunteer maintainer";
+  kind: "volunteer";
+  start: 2021;
+  end: present;
+  claim "Maintain a Helm chart used by other teams." tagged("platform");
+}
+
+project "Chartkit" {
+  group: "Open source";
+  claim "Wrote a small charting library with a Go and a Python client." tagged("backend");
+}
+
+education "Université de Montréal" {
+  degree: "B.Sc. Computer Science";
+  start: 2015;
+  end: 2019;
+}

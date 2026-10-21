@@ -66,7 +66,7 @@ The IR extends `CandidateProfile`, so the generator, ground truth and battery ke
 | --- | --- | --- |
 | A. Language **(done)** | ANTLR4 grammar, generated Python parser, Pydantic IR, line/column diagnostics. Constructs: person, education, experience, project, skill, award, evidence. Each claim is `claimed` or `verified`. | Both real CVs transcribed to CVML parse with no data loss, checked against the PDFs |
 | B. Semantic analyser **(done)** | Required fields, date order/overlap, duplicates, evidence required for quantified claims, declared-skill references. `claimed` is never promoted to `verified`. | Invalid-source test suite, one clear diagnostic per rule |
-| C. Tailoring | Job spec → selection and ordering of existing facts only; every omission/reorder logged; never adds or strengthens a claim. | Robotics and software CVs regenerate from one source with the same facts, different emphasis |
+| C. Tailoring **(done)** | Job spec → selection and ordering of existing facts only; every omission/reorder logged; never adds or strengthens a claim. | Robotics and software CVs regenerate from one source with the same facts, different emphasis |
 | D. Compiler back ends | PDF (safe layout found by the lab), DOCX, JSON. Any embedded machine-readable data must mirror the visible text; a check enforces this. | All outputs pass structural inspection with no warnings |
 | E. Lab integration | "Representation" becomes an experiment variable (plain PDF, PDF + embedded JSON, DOCX). Taxonomy and repro format extended; RESULTS regenerated. | ≥3 representations × 3 extractors × normalisation on/off, reproducible, frozen cases |
 | F. Interface and release | CLI (`cvml check`, `cvml build --job`, `cvml lab`); UI only if the CLI proves useful; language docs and worked example. | Documented, reproducible from a clean checkout |
@@ -93,3 +93,17 @@ The IR extends `CandidateProfile`, so the generator, ground truth and battery ke
   tuning (e.g. suppress for volunteer/leadership roles) once `kind` exists.
 - Next: Phase C. The two CVs share the same education, leadership, many awards and one internship described with
   different claims per audience, so the "view" design should be driven by that diff.
+
+### Phase C: done
+- Language v0.2: `view` blocks, `tagged(...)` on claims, `tags`/`kind`/`group`/`order` fields. Covered by `tests/test_tailor.py` (selection, guarantees, rule diagnostics, CLI).
+- `cvml tailor` with a decision log and a job-coverage report (covered / available but omitted / not in history).
+- `verify_tailoring` runs on every call; tampering tests confirm it detects altered, invented or promoted claims.
+- Exit criterion met on the author's real CVs: one merged source (39 claims, 2 views) reproduces both original CVs
+  field for field, including item order (checked with a throwaway comparison script; the data is private and not committed).
+- Findings from that merge, now fixed with tests: duplicate-claim rule ignored item-level tags (false errors for a project
+  shown under two titles); overlap warning compared entries that can never share a view; the job report ignored omitted
+  skill groups; no way to order items per view.
+- Documentation set rewritten: README, GETTING_STARTED, cvml, TAILORING, architecture, DEPLOYMENT, DEVELOPMENT; a test now
+  parses every ```cvml example in the docs and checks documented diagnostic codes match the implementation.
+- Still open: phase D (rendering), E (representation experiments), F (CLI polish, optional UI/API). All claims in the
+  author's data remain `claimed`; marking any `verified` needs evidence only the author has.
