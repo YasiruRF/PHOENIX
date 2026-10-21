@@ -45,3 +45,38 @@
 - The battery exposed a reference-parser bug (one-skill-per-line lists were fused); it was fixed and the battery re-run.
 - The reading-order detector counts only claims that occur once in the text, to avoid false positives from short skills.
 - Not yet covered: multi-profile / multi-job statistics, OCR'd documents, more layouts (tables, sidebars, text boxes).
+
+---
+
+# Phase 2: CVML and the unified engine
+
+Goal: one structured, evidence-backed source of truth for a candidate's history, compiled into tailored CVs
+and tested with the existing lab. No model dependency yet (Laya deferred; keep a pluggable screener interface).
+
+```
+cvml source (.cvml) → parser/validator → IR (typed profile + evidence)
+                                      ├→ tailoring (job spec → selected facts)
+                                      ├→ compiler → PDF / DOCX / JSON
+                                      └→ ATS lab (extractors, reference ATS, experiments, failure taxonomy)
+```
+
+The IR extends `CandidateProfile`, so the generator, ground truth and battery keep working.
+
+| Phase | Deliverable | Exit criteria |
+| --- | --- | --- |
+| A. Language | ANTLR4 grammar, generated Python parser, Pydantic IR, line/column diagnostics. Constructs: person, education, experience, project, skill, award, evidence. Each claim is `claimed` or `verified`. | Both real CVs transcribed to CVML parse with no data loss, checked against the PDFs |
+| B. Semantic analyser | Required fields, date order/overlap, duplicates, evidence required for quantified claims, declared-skill references. `claimed` is never promoted to `verified`. | Invalid-source test suite, one clear diagnostic per rule |
+| C. Tailoring | Job spec → selection and ordering of existing facts only; every omission/reorder logged; never adds or strengthens a claim. | Robotics and software CVs regenerate from one source with the same facts, different emphasis |
+| D. Compiler back ends | PDF (safe layout found by the lab), DOCX, JSON. Any embedded machine-readable data must mirror the visible text; a check enforces this. | All outputs pass structural inspection with no warnings |
+| E. Lab integration | "Representation" becomes an experiment variable (plain PDF, PDF + embedded JSON, DOCX). Taxonomy and repro format extended; RESULTS regenerated. | ≥3 representations × 3 extractors × normalisation on/off, reproducible, frozen cases |
+| F. Interface and release | CLI (`cvml check`, `cvml build --job`, `cvml lab`); UI only if the CLI proves useful; language docs and worked example. | Documented, reproducible from a clean checkout |
+
+## Decisions
+- ANTLR4 for the grammar (the author already knows it); Python ≥ 3.10.
+- Personal CV data stays in a private file outside committed examples; public examples are synthetic.
+- Laya or any other model is out of scope for now; a screener interface is the extension point.
+
+## Risks
+- Parsers may ignore everything except visible text, making Phase E's headline result a null. That is still a valid finding.
+- Reference-ATS results are not evidence about real systems.
+- Grammar sprawl: keep v0.1 small, extend only when a real CV needs a construct.
