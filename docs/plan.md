@@ -127,7 +127,7 @@ The IR extends `CandidateProfile`, so the generator, ground truth and battery ke
   inject each failure and require the score to see it.
 - **Phase E** ([RESULTS_PHASE_E.md](RESULTS_PHASE_E.md)): 3 synthetic documents x 7 representations x normalisation off/on, 3 runs each =
   42 measurements, all reproducible; 42 frozen cases replayed by `tests/test_phase_e.py`. Findings, for the stand-in extractors only:
-  plain PDF 99.4-99.7; DOCX and text formats 100; **DOCX exported to PDF by LibreOffice 95.6-99.4**, where pdfminer returned a bullet's text
+  plain PDF 99.4-99.7; DOCX and text formats 100; **DOCX exported to PDF by LibreOffice 94.9-99.4**, where pdfminer returned a bullet's text
   out of order and the extractors disagreed more; attaching the visible JSON left extracted text **byte-identical** for all three PDF
   extractors; normalisation changed nothing because the renderer never emits the characters it fixes.
 - **Optimiser** ([OPTIMISER.md](OPTIMISER.md)): iterative presentation search (readability) plus greedy content-selection *suggestions* (match);
@@ -136,3 +136,17 @@ The IR extends `CandidateProfile`, so the generator, ground truth and battery ke
   search indexed the wrong dimension after a reorder; a stale `cvml check` note about unrendered projects.
 - Open: phase F (CLI polish, optional UI/API); visual templates beyond the four presets; Word's own DOCX->PDF export is untested;
   no real ATS has been tested (needs written permission, see scope-and-ethics.md).
+
+### Phase G and Phase F: done
+- **G: deterministic writer** ([WRITING.md](WRITING.md)). CVML 0.3 adds `claim verb(slot: ...)`; ~80 curated verbs; fixed slot templates; tense from the
+  role; never invents or upgrades (a property test checks every output word is a supplied word, the verb, or a fixed connector).
+  Errors E101-E106; lints W201-W205 and W210 (ownership verbs need scope or evidence). `cvml compose`, `cvml draft [-i]`.
+- **F: API + UI** ([API.md](API.md), [DEPLOYMENT.md](DEPLOYMENT.md)). Stateless FastAPI service and a framework-free single-page UI served by the same process: live
+  diagnostics, PDF preview (server-rendered PNG pages), decisions, job report, score, optimise, build/download, sentence builder.
+  Optional token auth, request-size, rate and concurrency limits, strict CSP. 20 API tests, 4 deploy-file tests, 2 headless-browser tests.
+- **Deployment files:** `Dockerfile`, `.dockerignore`, `render.yaml`. Verified: the API and UI (tests and live browser), and the Docker-style
+  clean install run. **Not verified:** the image build (no Docker daemon here) and a real Render deploy (Render docs unreachable from here).
+- Found while building, now fixed with tests: `Depends` re-typed every request body; the example violated its own tense lint; the job field was hidden
+  in a collapsed section; "Insert" could corrupt the source when the cursor was outside a block; the hidden attribute was overridden by CSS; Chrome's
+  built-in PDF viewer violated the CSP (replaced with server-rendered images); dev extras lacked the HTTP client Starlette's test client needs.
+- Open: real-ATS testing (needs written permission); Word's own DOCX export; a CI workflow; LibreOffice is absent from the hosted image.

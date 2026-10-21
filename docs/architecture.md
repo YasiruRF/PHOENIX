@@ -146,3 +146,14 @@ authorisation record and synthetic-only documents ([scope-and-ethics.md](scope-a
 Readability is computed from the document alone; match needs a job and is bounded by the full source history
 ([SCORING.md](SCORING.md)). The optimiser's search space is presentation only; content changes are suggestions
 ([OPTIMISER.md](OPTIMISER.md)).
+
+## Writer, API and UI
+
+```
+ browser UI (static, same origin) ──► FastAPI app.py ──► services.py (pure functions) ──► cvml / scoring / optimise / render
+        ▲                                │  middleware: token, size, rate limit, CSP + security headers
+        └── JSON / ZIP / PNG pages ◄─────┘  heavy calls: concurrency semaphore; per-request temp dirs, always removed
+```
+- `compose.py` + `lint.py` sit inside the language layer: a structured claim becomes ordinary claim text during semantic analysis, so
+  tailoring, rendering and scoring need no knowledge of it. Its slots are kept on the claim for traceability.
+- The API holds no state and no document content outlives a request. The UI is a thin client; every capability exists in the CLI too.

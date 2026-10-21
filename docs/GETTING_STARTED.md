@@ -43,6 +43,16 @@ Rules of thumb:
 - Every claim is `claimed` unless you mark it `verified` *and* give `evidence(...)`.
 - A different wording of the same fact for another audience is a separate claim with its own `tagged(...)`.
 
+### Let the writer assemble a line
+Instead of typing a whole bullet, give it the facts ([WRITING.md](WRITING.md)):
+```cvml-fragment
+claim build(what: "an ingestion pipeline", using: ["Kafka", "Go"], result: "a 60% drop in p99 latency");
+```
+```bash
+cvml draft --verb build --what "an ingestion pipeline" --using "Kafka,Go" --result "a 60% drop in p99 latency"
+```
+It prints the sentence in both tenses and the line to paste. Plain-text claims remain fine.
+
 ## 3. Validate
 ```bash
 cvml check private/me.cvml
@@ -99,7 +109,16 @@ python -m phoenix.run_ats  my_cv.pdf --job job.json --all-extractors
 These show how three independent parsers read your PDF, and what the reference ATS makes of it. Treat the result as a
 diagnostic about *your file's parseability*, not a prediction of any real system's decision.
 
-## 8. Transcribing an existing CV
+## 8. Prefer a browser?
+```bash
+pip install ".[api]"
+uvicorn phoenix.api.app:app --port 8000
+```
+Open http://localhost:8000/, click **Load example**, and use the tabs: Diagnostics (live as you type), Preview, Decisions, Job, Score,
+Optimise, Build (downloads a ZIP) and Write (the sentence builder; its **Insert** button works when your cursor is inside a block).
+It runs entirely on your machine. To host it for others, see [DEPLOYMENT.md](DEPLOYMENT.md).
+
+## 9. Transcribing an existing CV
 ```bash
 cvml coverage private/me.cvml my_cv.pdf
 ```

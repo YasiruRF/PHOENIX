@@ -34,3 +34,9 @@ Reproduced failures and evidence quality — not by whether a document "beats" a
 - Readability is independent of any job, so it cannot be raised with keywords. Match is bounded by a ceiling computed from the
   author's whole history.
 - Scores describe the project's reference ATS and stand-in extractors, never a real system.
+
+## Writer and hosting rules
+- The writer arranges only what the author supplies. It never invents a fact, number or result, never upgrades a verb, and flags ownership
+  verbs that have no scope or evidence.
+- A hosted deployment must not store CVs, must not log their content, and should be protected by a token if the URL is public. The hosted app
+  contains no adapter for any real hiring system and no path to external testing.

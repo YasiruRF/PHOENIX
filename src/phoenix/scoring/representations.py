@@ -34,6 +34,11 @@ def have_soffice() -> bool:
     return shutil.which("soffice") is not None
 
 
+def available_representations() -> list[str]:
+    """Representations that can be built here (`docx>pdf` needs LibreOffice)."""
+    return [r for r in REPRESENTATIONS if r != "docx>pdf" or have_soffice()]
+
+
 class _Text(HTMLParser):
     def __init__(self) -> None:
         super().__init__()

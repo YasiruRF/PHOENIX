@@ -1,0 +1,21 @@
+# Render Blueprint for PHOENIX CVML (one Docker web service).
+# NOTE: written from Render's documented Blueprint format but NOT deployed or validated from this repository's CI;
+# check it against https://render.com/docs/blueprint-spec on first use.
+services:
+  - type: web
+    name: phoenix-cvml
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      # Strongly recommended for a public URL: require this token for every /api/* call (UI asks for it).
+      - key: PHOENIX_API_TOKEN
+        generateValue: true
+      - key: PHOENIX_MAX_SOURCE_KB
+        value: "200"
+      - key: PHOENIX_MAX_CONCURRENT
+        value: "2"
+      - key: PHOENIX_RATE_LIMIT_PER_MIN
+        value: "120"
+      - key: PHOENIX_OPT_MAX_BUDGET
+        value: "24"

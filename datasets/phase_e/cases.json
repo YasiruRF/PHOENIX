@@ -168,7 +168,7 @@
   },
   {
    "components": {
-    "agreement": 0.8453,
+    "agreement": 0.8419,
     "cleanliness": 1.0,
     "fidelity": 1.0,
     "fields": 0.9375,
@@ -194,12 +194,12 @@
      "structure": 1.0
     }
    },
-   "readability": 95.6,
+   "readability": 95.55,
    "representation": "docx>pdf"
   },
   {
    "components": {
-    "agreement": 0.8453,
+    "agreement": 0.8419,
     "cleanliness": 1.0,
     "fidelity": 1.0,
     "fields": 0.9375,
@@ -225,7 +225,7 @@
      "structure": 1.0
     }
    },
-   "readability": 95.6,
+   "readability": 95.55,
    "representation": "docx>pdf"
   },
   {
@@ -522,7 +522,7 @@
   },
   {
    "components": {
-    "agreement": 0.8083,
+    "agreement": 0.6598,
     "cleanliness": 1.0,
     "fidelity": 1.0,
     "fields": 1.0,
@@ -548,12 +548,12 @@
      "structure": 1.0
     }
    },
-   "readability": 97.12,
+   "readability": 94.9,
    "representation": "docx>pdf"
   },
   {
    "components": {
-    "agreement": 0.8083,
+    "agreement": 0.6598,
     "cleanliness": 1.0,
     "fidelity": 1.0,
     "fields": 1.0,
@@ -579,7 +579,7 @@
      "structure": 1.0
     }
    },
-   "readability": 97.12,
+   "readability": 94.9,
    "representation": "docx>pdf"
   },
   {

@@ -27,8 +27,9 @@ CVML output is checked by the lab, so a CV can be built and then tested for what
 | Output (phase D + format engine) | Done: `cvml build` to PDF, DOCX, HTML, Markdown, text, JSON and JSON Resume; four styles; optional mirror-checked embedding. |
 | Lab ↔ CVML experiments (phase E) | Done: 42 measurements across 7 representations, reproducible, 42 frozen cases. See [docs/RESULTS_PHASE_E.md](docs/RESULTS_PHASE_E.md). |
 | Scoring and optimiser | Done: readability + match score card; iterative presentation search and content suggestions. |
-| UI/API (phase F) | Not started. |
-| Frontend | **None yet.** Everything is a CLI/Python library today. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). |
+| Deterministic writer (phase G) | Done: slot-based claims (`claim build(what: ..., result: ...)`), verb lexicon, writing lints, `cvml draft`. |
+| HTTP API + web UI (phase F) | Done: stateless FastAPI service with a framework-free single-page UI, token auth, rate and size limits. |
+| Hosting | `Dockerfile` and a Render `render.yaml` are provided. The image build and a real Render deploy have **not** been run from this repository's environment; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). |
 
 Details and exit criteria: [docs/plan.md](docs/plan.md).
 
@@ -36,7 +37,7 @@ Details and exit criteria: [docs/plan.md](docs/plan.md).
 
 ```bash
 pip install -e ".[dev]"
-python -m pytest -q                                   # 180+ tests
+python -m pytest -q                                   # 230+ tests
 
 # CVML: validate, list audiences, tailor
 cvml check  examples/cvml/jordan_views.cvml
@@ -46,6 +47,10 @@ cvml build  examples/cvml/jordan_views.cvml --view platform --formats pdf,docx,h
 cvml formats                                                                   # every format, style, heading set
 cvml score  examples/cvml/jordan_views.cvml --view backend --representations all
 cvml optimise examples/cvml/jordan_views.cvml --view backend --job examples/jobs/software_engineer.json
+cvml draft --verb build --what "an ingestion pipeline" --using "Kafka,Go" --result "a 60% drop in latency"
+
+# Web UI + API (needs `pip install ".[api]"`)
+uvicorn phoenix.api.app:app --port 8000        # then open http://localhost:8000/
 
 # Lab: how does a parser read a PDF?
 python -m phoenix.check_cv path/to/cv.pdf --keywords "Python,Go"
@@ -72,6 +77,8 @@ New here? Start with [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
 | Doc | Read it to… |
 |---|---|
 | [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) | write your first CVML file and tailor it |
+| [docs/WRITING.md](docs/WRITING.md) | the deterministic writer: slots, verbs, lints |
+| [docs/API.md](docs/API.md) | the HTTP API, limits, security properties |
 | [docs/cvml.md](docs/cvml.md) | look up the language: blocks, fields, diagnostics, CLI |
 | [docs/TAILORING.md](docs/TAILORING.md) | understand exactly what tailoring does and guarantees |
 | [docs/RENDERING.md](docs/RENDERING.md) | formats, styles, the format engine, and what each output guarantees |
@@ -79,7 +86,7 @@ New here? Start with [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
 | [docs/OPTIMISER.md](docs/OPTIMISER.md) | the iterative tester: what it searches, what it will never do |
 | [docs/RESULTS_PHASE_E.md](docs/RESULTS_PHASE_E.md) | generated results: does representation change how a CV is read? |
 | [docs/architecture.md](docs/architecture.md) | see components and data flow |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | tech stack, frontend status, how hosting would work |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | tech stack, running locally, hosting on Render, privacy, what was and was not verified |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | set up, test, extend, regenerate the parser |
 | [docs/methodology.md](docs/methodology.md), [docs/data-model.md](docs/data-model.md) | lab method and records |
 | [docs/RESULTS.md](docs/RESULTS.md), [docs/REPRODUCING.md](docs/REPRODUCING.md) | lab results and how to reproduce them |
@@ -91,12 +98,12 @@ New here? Start with [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
 
 Python (tested on 3.13; declared ≥3.10) · ANTLR4 4.13.2 for the grammar (Java only when regenerating the parser) ·
 Pydantic · PyMuPDF, pypdf, pdfminer.six · ReportLab (PDF) · python-docx (DOCX) · SQLite · pytest (+ jsonschema in tests). LibreOffice is optional (DOCX→PDF experiments).
-No web server, no database server, no frontend yet. Details: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+FastAPI + uvicorn serve the API and a vanilla HTML/CSS/JS UI (no framework, no build step); there is no database. Details: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Privacy
 
 Your real CV data belongs in `private/` (gitignored) or outside the repo; generated files go to `build/` (also gitignored). Committed examples are synthetic.
-The CLI works entirely locally and sends nothing anywhere.
+The CLI works entirely locally and sends nothing anywhere. The hosted app (if you run one) stores nothing and does not log document content.
 
 ## Licence
 

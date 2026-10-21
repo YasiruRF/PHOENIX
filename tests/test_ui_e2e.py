@@ -1,0 +1,145 @@
+"""Drives the real UI in headless Chromium against a live server, with the production CSP active.
+Skipped automatically when Playwright or a Chromium binary is not available."""
+import glob
+import os
+import socket
+import threading
+import time
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("playwright")
+from playwright.sync_api import expect, sync_playwright  # noqa: E402
+
+import uvicorn  # noqa: E402
+
+from phoenix.api.app import create_app  # noqa: E402
+from phoenix.api.settings import Settings  # noqa: E402
+
+
+def _chromium() -> str | None:
+    env = os.environ.get("PHOENIX_CHROMIUM")
+    if env and Path(env).exists():
+        return env
+    roots = [os.environ.get("PLAYWRIGHT_BROWSERS_PATH", ""), "/opt/pw-browsers", str(Path.home() / ".cache/ms-playwright")]
+    for root in filter(None, roots):
+        hits = sorted(glob.glob(f"{root}/chromium-*/chrome-linux*/chrome"))
+        if hits:
+            return hits[-1]
+    return None
+
+
+CHROMIUM = _chromium()
+pytestmark = pytest.mark.skipif(CHROMIUM is None, reason="no Chromium available")
+
+
+@pytest.fixture(scope="module")
+def server():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    srv = uvicorn.Server(uvicorn.Config(create_app(Settings(rate_limit_per_min=0)), port=port, log_level="warning"))
+    t = threading.Thread(target=srv.run, daemon=True)
+    t.start()
+    for _ in range(100):
+        if srv.started:
+            break
+        time.sleep(0.05)
+    yield f"http://127.0.0.1:{port}"
+    srv.should_exit = True
+    t.join(5)
+
+
+def test_full_user_journey(server: str) -> None:
+    problems: list[str] = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=CHROMIUM, args=["--no-sandbox"])
+        pg = browser.new_page(viewport={"width": 1300, "height": 900})
+        pg.on("console", lambda m: problems.append(f"{m.type}: {m.text}") if m.type in ("error", "warning") else None)
+        pg.on("pageerror", lambda e: problems.append(f"pageerror: {e}"))
+        pg.goto(server)
+        expect(pg.locator("#status")).to_contain_text("ready")
+        expect(pg.locator("#auth")).to_be_hidden()                       # no token field when auth is off
+
+        pg.click("#btn-example")
+        expect(pg.locator("#status")).to_have_text("valid")
+        expect(pg.locator("#diag-summary")).to_contain_text("7 claims")
+        assert pg.eval_on_selector_all("#view option", "els => els.map(e => e.value)") == ["backend", "platform"]
+
+        pg.click("#tab-decisions")
+        expect(pg.locator("#decision-list li").first).to_be_visible()
+
+        pg.click("#tab-preview")
+        pg.click("#btn-pdf")
+        expect(pg.locator("#pdf-note")).to_contain_text("structural check clean")
+        assert pg.locator("#pdf-pages img").count() == 1
+        expect(pg.locator("#doc-preview")).to_contain_text("Jordan Avery")
+
+        pg.click("#tab-job")
+        pg.fill("#job-required", "Kubernetes, Terraform")
+        pg.click("#btn-job")
+        expect(pg.locator("#job-out")).to_contain_text("Available but hidden")
+
+        pg.click("#tab-score")
+        pg.click("#btn-score")
+        expect(pg.locator("#score-out")).to_contain_text("READABILITY")
+
+        pg.click("#tab-optimise")
+        pg.click("#btn-optimise")
+        expect(pg.locator("#opt-out table")).to_be_visible()
+
+        pg.click("#tab-write")
+        pg.select_option("#w-verb", "build")
+        pg.fill("#w-what", "a service")
+        pg.fill("#w-using", "Go")
+        pg.click("#btn-draft")
+        expect(pg.locator("#draft-out")).to_contain_text("Built a service using Go.")
+        pg.eval_on_selector("#source", "ta => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length) }")
+        pg.click("#draft-out button >> text=Insert")
+        expect(pg.locator("#draft-note")).to_contain_text("Click inside an experience")        # outside a block: refused
+        pg.eval_on_selector("#source", "ta => { const i = ta.value.indexOf('claim \"Built REST'); ta.focus(); ta.setSelectionRange(i, i) }")
+        pg.click("#draft-out button >> text=Insert")
+        expect(pg.locator("#draft-note")).to_contain_text("Inserted")
+        pg.click("#tab-diagnostics")
+        expect(pg.locator("#diag-list")).to_contain_text("structured claim")
+        expect(pg.locator("#status")).to_have_text("valid")
+
+        pg.click("#tab-build")
+        with pg.expect_download() as dl:
+            pg.click("#btn-build")
+        assert dl.value.suggested_filename == "cv-backend.zip"
+
+        pg.fill("#source", "person {")
+        expect(pg.locator("#status")).to_have_text("has errors")
+        expect(pg.locator("#diag-list")).to_contain_text("S001")
+        browser.close()
+    assert problems == [], problems          # no CSP violations, failed requests or script errors
+
+
+def test_token_prompt_when_auth_is_required() -> None:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    srv = uvicorn.Server(uvicorn.Config(create_app(Settings(api_token="tok", rate_limit_per_min=0)), port=port,
+                                        log_level="warning"))
+    t = threading.Thread(target=srv.run, daemon=True)
+    t.start()
+    while not srv.started:
+        time.sleep(0.05)
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(executable_path=CHROMIUM, args=["--no-sandbox"])
+            pg = browser.new_page()
+            pg.goto(f"http://127.0.0.1:{port}")
+            expect(pg.locator("#auth")).to_be_visible()
+            pg.click("#btn-example")                                    # example is an API call: needs the token
+            expect(pg.locator("#status")).to_contain_text("missing or invalid API token")
+            pg.fill("#token", "tok")
+            pg.press("#token", "Tab")
+            pg.click("#btn-example")
+            expect(pg.locator("#status")).to_have_text("valid")
+            browser.close()
+    finally:
+        srv.should_exit = True
+        t.join(5)

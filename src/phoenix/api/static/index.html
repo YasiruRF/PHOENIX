@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PHOENIX CVML</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>PHOENIX <span>CVML</span></h1>
+  <p class="privacy">Your CV text is sent to this server to be processed and is not stored. For full privacy, run it locally.</p>
+  <label id="auth" hidden>API token <input id="token" type="password" autocomplete="off"></label>
+</header>
+
+<main>
+  <section id="editor-pane" aria-label="Editor">
+    <div class="toolbar">
+      <button id="btn-example" type="button">Load example</button>
+      <button id="btn-clear" type="button">Clear</button>
+      <span id="status" role="status" aria-live="polite"></span>
+    </div>
+    <textarea id="source" spellcheck="false" aria-label="CVML source" placeholder="Paste or write CVML here, or load the example."></textarea>
+  </section>
+
+  <section id="side-pane" aria-label="Tools">
+    <div class="controls">
+      <label>View <select id="view"></select></label>
+      <label>Style <select id="style"></select></label>
+      <label>Headings <select id="headings"></select></label>
+      <label>Max pages <input id="maxpages" type="number" min="1" max="10" value="2"></label>
+    </div>
+    <details id="job-details">
+      <summary>Job (optional, used by Job, Score and Optimise)</summary>
+      <label>Title <input id="job-title" value="Target role"></label>
+      <label>Required keywords (comma-separated) <input id="job-required"></label>
+      <label>Preferred keywords (comma-separated) <input id="job-preferred"></label>
+    </details>
+
+    <div class="tabs" role="tablist" id="tabs"></div>
+
+    <div id="panel-diagnostics" class="panel" role="tabpanel"><ul id="diag-list" class="list"></ul><p id="diag-summary" class="muted"></p></div>
+
+    <div id="panel-preview" class="panel" role="tabpanel" hidden>
+      <div class="row"><button id="btn-pdf" type="button">Refresh PDF preview</button><span id="pdf-note" class="muted"></span></div>
+      <div id="pdf-pages" class="pages" aria-label="PDF preview pages"></div>
+      <h3>Tailored content</h3>
+      <div id="doc-preview" class="doc"></div>
+    </div>
+
+    <div id="panel-decisions" class="panel" role="tabpanel" hidden>
+      <p class="muted">Every include, omit, override and reorder, with the reason.</p>
+      <ul id="decision-list" class="list"></ul>
+    </div>
+
+    <div id="panel-job" class="panel" role="tabpanel" hidden>
+      <button id="btn-job" type="button">Check job coverage</button>
+      <div id="job-out"></div>
+    </div>
+
+    <div id="panel-score" class="panel" role="tabpanel" hidden>
+      <fieldset><legend>Representations</legend><div id="rep-list" class="checks"></div></fieldset>
+      <label class="inline"><input id="normalise" type="checkbox"> Model an ATS that normalises Unicode</label>
+      <button id="btn-score" type="button">Score</button>
+      <pre id="score-out" class="out"></pre>
+    </div>
+
+    <div id="panel-optimise" class="panel" role="tabpanel" hidden>
+      <p class="muted">Searches presentation only and suggests hidden content from your own history. It never edits your source.</p>
+      <div class="controls">
+        <label>Target readability <input id="opt-target" type="number" min="0" max="100" value="99"></label>
+        <label>Trial budget <input id="opt-budget" type="number" min="1" max="500" value="24"></label>
+        <label>Mode <select id="opt-mode"><option value="climb">climb</option><option value="grid">grid</option></select></label>
+      </div>
+      <button id="btn-optimise" type="button">Optimise</button>
+      <div id="opt-out"></div>
+    </div>
+
+    <div id="panel-build" class="panel" role="tabpanel" hidden>
+      <fieldset><legend>Formats</legend><div id="format-list" class="checks"></div></fieldset>
+      <label class="inline"><input id="embed-json" type="checkbox"> Attach visible-content JSON to the PDF (refused unless it mirrors the page)</label>
+      <button id="btn-build" type="button">Build and download (.zip)</button>
+      <p id="build-note" class="muted"></p>
+    </div>
+
+    <div id="panel-write" class="panel" role="tabpanel" hidden>
+      <p class="muted">Fill in facts; the sentence is assembled the same way every time. Nothing is added that you did not give.</p>
+      <div class="form">
+        <label>Verb <select id="w-verb"></select></label>
+        <label>What (required) <input id="w-what" placeholder="an ingestion pipeline"></label>
+        <label>Using (comma-separated) <input id="w-using" placeholder="Kafka, Go"></label>
+        <label>For <input id="w-for" placeholder="20 teams"></label>
+        <label>With <input id="w-with" placeholder="a team of 4"></label>
+        <label>Scale <input id="w-scale" placeholder="40M events/day"></label>
+        <label>Result (noun phrase) <input id="w-result" placeholder="a 60% drop in p99 latency"></label>
+        <label>Your own words (appended verbatim) <input id="w-tail"></label>
+      </div>
+      <button id="btn-draft" type="button">Compose</button>
+      <div id="draft-out"></div>
+    </div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

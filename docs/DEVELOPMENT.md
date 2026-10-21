@@ -15,6 +15,8 @@ src/phoenix/
   cvml/render/     Document model, format registry (engine.py), styles, and the PDF / DOCX / HTML / MD / TXT / JSON /
                    JSON Resume / embed back ends
   cvml/optimise.py iterative presentation search and content-selection suggestions
+  cvml/compose.py  deterministic writer: verb lexicon, slot templates; cvml/lint.py writing lints
+  api/             FastAPI app, services (pure functions), settings, static UI (index.html, app.js, style.css)
   scoring/         representations (build + extract) and the score card
   generator/       synthetic profile, VariantSpec, deterministic PDF renderer
   pdfinspect/      extractors, structural inspection
@@ -61,6 +63,18 @@ Review the generated report before committing the regenerated repro cases.
 - **Representation for the lab:** add it to `REPRESENTATIONS` and implement build + extract in `scoring/representations.py`, then
   re-run `python -m phoenix.experiments.representations` and review `docs/RESULTS_PHASE_E.md` before committing the regenerated cases.
 
+## Working on the API and UI
+```bash
+pip install -e ".[dev]"            # includes fastapi, uvicorn, httpx and httpx2 for the tests
+pip install -e ".[e2e]"            # optional: Playwright; point PHOENIX_CHROMIUM at a Chromium binary if it is not auto-detected
+uvicorn phoenix.api.app:app --reload --port 8000
+```
+- Add an endpoint: a pure function in `api/services.py`, a request model and route in `api/app.py` (call `sized(body)` first; wrap CPU-heavy work in
+  `run_heavy`; add it to the rate limiter's heavy list), a test in `tests/test_api.py`, and a row in `docs/API.md`.
+- **The UI must keep the CSP intact:** no inline scripts or styles, no `innerHTML`, no frames. `test_api.py` enforces this and the browser test fails
+  on any console error.
+- `api/static/example.cvml` must equal `examples/cvml/jordan_views.cvml` (a test checks it): copy after editing the example.
+
 ## Conventions
 - **Never promote a claim's status.** Any code path that changes `claimed` to `verified` is a bug.
 - **No hidden content, ever.** The renderer must only draw text a human can see, and embedded data must mirror the page (enforced by `embed.py`). See `scope-and-ethics.md`.
@@ -77,6 +91,9 @@ Review the generated report before committing the regenerated repro cases.
 |---|---|
 | `tests/test_cvml.py` | parser, semantic rules, bridge, CLI |
 | `tests/test_tailor.py` | selection, guarantees, tamper detection, job report, view rules |
+| `tests/test_api.py` | every endpoint, auth, limits, headers, cleanup, concurrency cap, CORS |
+| `tests/test_ui_e2e.py` | the real UI in headless Chromium with the production CSP (skips without Playwright/Chromium) |
+| `tests/test_deploy_files.py` | `render.yaml`, `Dockerfile`, `.dockerignore` and package data match the code |
 | `tests/test_scoring.py` | score card incl. negative controls, aggregation rules, representation extractors |
 | `tests/test_engine.py` | format registry, JSON Resume schema validation, styles, heading sets, text formats |
 | `tests/test_optimise.py` | comparator, search stop rules, guardrails (source untouched, no invented keywords), CLI |

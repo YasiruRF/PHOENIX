@@ -21,7 +21,9 @@ from phoenix.cvml.tailor import tailor
 from phoenix.evaluation.reference_ats import JobSpec
 from phoenix.experiments.runner import BATTERY_JOB, environment
 from phoenix.pdfinspect.compare import inspect
-from phoenix.scoring.representations import REPRESENTATIONS, extract_texts, have_soffice, materialise
+from phoenix.scoring.representations import (
+    REPRESENTATIONS, available_representations, extract_texts, have_soffice, materialise,
+)
 from phoenix.scoring.scorecard import ScoreCard, score_document
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -41,10 +43,6 @@ class Entry:
     runs: int
     reproducible: bool
     text_sha: dict[str, str] = field(default_factory=dict)  # extractor -> sha256 of extracted text (first run)
-
-
-def available_representations() -> list[str]:
-    return [r for r in REPRESENTATIONS if r != "docx>pdf" or have_soffice()]
 
 
 def run_all(runs: int = 3, job: JobSpec = BATTERY_JOB, docs=DOCS, reps: list[str] | None = None) -> list[Entry]:

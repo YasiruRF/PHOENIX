@@ -29,7 +29,7 @@ skills "Data" { items: ["PostgreSQL", "Kafka"]; }
 experience "Riverline Data" {
   role: "Senior Backend Engineer";
   start: 2022-03;
-  end: present;
+  end: 2025-01;
   stack: ["Go", "Kafka", "Terraform"];
   claim "Designed a Kafka-based ingestion pipeline processing 40M events/day." tagged("backend");
   claim "Migrated a monolith's billing module to a Go microservice, cutting p99 latency by 60%." tagged("backend");
