@@ -54,3 +54,13 @@ keywords — see [docs/scope-and-ethics.md](docs/scope-and-ethics.md).
 
 `phoenix.generator` can render one candidate profile as a single-column (recommended) or
 two-column (common failure mode) PDF from the same underlying claims, for differential testing.
+
+## Reference ATS (Milestone 2)
+
+```bash
+python -m phoenix.run_ats cv.pdf --job examples/jobs/software_engineer.json --all-extractors
+```
+
+Prints each stage (parse, classify, evaluate) separately and compares scores across extractors.
+Job spec: `{"title": "...", "required": [...], "preferred": [...]}`. Scores reflect keywords
+actually present in the CV text; a result is a diagnostic, not a prediction for any real ATS.

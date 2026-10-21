@@ -1,0 +1,5 @@
+{
+  "title": "Embedded Systems / Robotics Engineer (example)",
+  "required": ["C", "C++", "ESP32", "ROS2", "Python"],
+  "preferred": ["PlatformIO", "MATLAB", "Fusion 360", "RTOS", "FPGA"]
+}

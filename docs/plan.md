@@ -1,5 +1,23 @@
 # Plan
 
+## Status
+
+| # | Milestone | Status |
+| --- | --- | --- |
+| 1 | PDF laboratory | Done (inspector, 3 extractors, generator). PHX-0001 not yet recorded: needs the Milestone 3 runner. |
+| 2 | Reference ATS | **Done.** `ReferenceATS` runs parse → classify → evaluate with a trace per stage; ground-truth scoring attributes errors to a stage. |
+| 3 | Differential testing | Not started |
+| 4 | Failure analysis | Not started |
+| 5 | Authorised external testing | Blocked on per-target written permission |
+| 6 | Research release | Not started |
+
+### Milestone 2 notes
+- Header aliases (e.g. "Professional Summary", "Technical Skills") and structured fields (contact, skills, date ranges).
+- Word-boundary keyword matching; required keywords weigh 2, preferred 1.
+- `evaluation/ground_truth.py`: parse recall vs classify recall on synthetic CVs.
+- Known limits: the classifier is deliberately naive; experience entries are not parsed into title/company; date-range counts differ slightly between extractors (observed on real CVs).
+- Fixed a Milestone 1 defect: the two-column generator omitted the summary, so it was not content-equivalent to the single-column one. Long lines are now wrapped.
+
 | # | Milestone | Deliverables | Exit criteria |
 | --- | --- | --- | --- |
 | 1 | PDF laboratory | repo scaffold, PDF inspector, multi-extractor comparison, ReportLab synthetic CV generator | visible-vs-extracted diff report on generated PDFs; pytest green |

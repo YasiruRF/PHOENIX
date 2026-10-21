@@ -18,6 +18,7 @@ from __future__ import annotations
 from reportlab.lib.pagesizes import LETTER
 from reportlab.lib.units import inch
 from reportlab.pdfgen import canvas
+from reportlab.lib.utils import simpleSplit
 
 from .profile import CandidateProfile
 
@@ -33,11 +34,17 @@ def render_single_column(profile: CandidateProfile, path: str) -> str:
     x = margin
     y = height - margin
 
+    max_w = width - 2 * margin
+
     def line(text: str, font: str = FONT, size: int = 10, gap: float = 14) -> None:
         nonlocal y
-        c.setFont(font, size)
-        c.drawString(x, y, text)
-        y -= gap
+        for part in simpleSplit(text, font, size, max_w):
+            if y < margin:
+                c.showPage()
+                y = height - margin
+            c.setFont(font, size)
+            c.drawString(x, y, part)
+            y -= gap
 
     line(profile.name, FONT_BOLD, 16, 20)
     line(f"{profile.email}  |  {profile.phone}", FONT, 10, 20)
@@ -79,13 +86,22 @@ def render_two_column(profile: CandidateProfile, path: str) -> str:
     y_left = height - margin
     y_right = height - margin
 
+    left_w = right_x - left_x - 0.3 * inch
+    right_w = width - margin - right_x
+
     def line(x: float, y: float, text: str, font: str = FONT, size: int = 10) -> float:
-        c.setFont(font, size)
-        c.drawString(x, y, text)
-        return y - (size + 4)
+        max_w = left_w if x == left_x else right_w
+        for part in simpleSplit(text, font, size, max_w):
+            c.setFont(font, size)
+            c.drawString(x, y, part)
+            y -= size + 4
+        return y
 
     y_left = line(left_x, y_left, profile.name, FONT_BOLD, 16)
     y_left = line(left_x, y_left, f"{profile.email} | {profile.phone}", FONT, 9)
+    y_left -= 6
+    y_left = line(left_x, y_left, "SUMMARY", FONT_BOLD, 12)
+    y_left = line(left_x, y_left, profile.summary, FONT, 9)
     y_left -= 6
     y_left = line(left_x, y_left, "EXPERIENCE", FONT_BOLD, 12)
     for exp in profile.experience:
