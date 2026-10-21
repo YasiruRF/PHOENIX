@@ -1,0 +1,38 @@
+# PHOENIX — ATS Reverse Engineering & Document-Level Adversarial Research
+
+PHOENIX is a research framework for studying how Applicant Tracking Systems (ATS)
+parse, classify, and evaluate candidate documents, and for finding **reproducible**
+failure modes in that pipeline using controlled, synthetic test documents.
+
+> Status: planning. No code yet. See [docs/plan.md](docs/plan.md).
+
+## Goals
+
+- Detect discrepancies between what a human sees in a PDF and what parsers extract.
+- Measure evaluation sensitivity to meaning-preserving changes (formatting, order, wording, encoding).
+- Separate **parsing** errors from **classification** errors from **evaluation** errors.
+- Produce a repeatable test case for every confirmed failure.
+
+## Non-goals
+
+- Manipulating real employers' screening systems or real applications.
+- Embedding executable/active content in CVs submitted to production systems.
+- Claiming knowledge of a proprietary ranking algorithm from a single score.
+
+See [docs/scope-and-ethics.md](docs/scope-and-ethics.md) — these boundaries are binding.
+
+## Documentation
+
+| Doc | Purpose |
+| --- | --- |
+| [docs/architecture.md](docs/architecture.md) | Components and data flow |
+| [docs/methodology.md](docs/methodology.md) | Experimental pipeline and test families |
+| [docs/data-model.md](docs/data-model.md) | Experiment record schema and storage |
+| [docs/plan.md](docs/plan.md) | Milestones, deliverables, exit criteria |
+| [docs/scope-and-ethics.md](docs/scope-and-ethics.md) | Scope, authorisation, data handling |
+| [docs/adr/](docs/adr/) | Architecture decision records |
+
+## Planned stack
+
+Python · PyMuPDF / pypdf · ReportLab · Pydantic · SQLite · pandas / scikit-learn · FastAPI · Next.js · pytest.
+A modular monolith with a local database; no microservices for the prototype.
